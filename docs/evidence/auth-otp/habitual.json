@@ -1,0 +1,13 @@
+{
+  "apiRunning": true,
+  "sendingEnabled": false,
+  "provider": "Brevo",
+  "postgresContainerPreserved": true,
+  "realMessagesSent": false,
+  "/health": 200,
+  "/health/ready": 200,
+  "/": 200,
+  "/brand/otp-security.svg": 200,
+  "browserAccessAvailable": true,
+  "otpRequestsDisabledDuringReview": true
+}

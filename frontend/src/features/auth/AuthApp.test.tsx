@@ -28,6 +28,16 @@ async function request(register = false) {
 }
 
 describe('autenticación funcional', () => {
+  it('solo permite verificar al completar seis dígitos y conserva el reenvío', async () => {
+    render(<AuthApp />); await request();
+    const submit = screen.getByRole('button', { name: 'Verificar código' });
+    expect(submit).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Código de seis dígitos'), { target: { value: '12345' } });
+    expect(submit).toBeDisabled();
+    fireEvent.paste(screen.getByLabelText('Código de seis dígitos'), { clipboardData: { getData: () => '423605' } });
+    expect(submit).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Reenviar en/ })).toBeDisabled();
+  });
   it('presenta Passkey como acceso principal y mantiene la alternativa por correo', async () => {
     api.mockImplementation(async path => { if (path === '/status') return { deliveryMode: 'local-email', passkeysEnabled: true }; throw new AuthError(401, ''); });
     render(<AuthApp />);

@@ -1,0 +1,13 @@
+.otp-input { position: relative; width: 100%; min-width: 0; }
+.otp-input > input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; border: 0; padding: 0; opacity: 1; color: transparent; caret-color: transparent; background: transparent; font-size: 24px; cursor: text; border-radius: 12px; }
+.otp-input > input::selection { background: transparent; color: transparent; }
+.otp-input > input:focus, .otp-input > input:focus-visible { outline: none; box-shadow: none; }
+.otp-cells { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 8px; pointer-events: none; }
+.otp-cell { display: grid; place-items: center; height: 64px; border: 1px solid #B8C9DD; border-radius: 14px; background: #FFF; color: #0351AB; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.otp-input:focus-within .otp-cell.is-current { border: 2px solid #0673CC; box-shadow: 0 0 0 3px #DCEFFD; }
+.otp-input:focus-within .otp-cell.is-current:empty::after { content: ''; width: 2px; height: 26px; background: #0351AB; }
+.otp-input[data-invalid] .otp-cell { border-color: #B42318; }
+.otp-input[data-disabled] { opacity: .65; }
+@media (max-width: 599px) { .otp-cells { gap: 6px; } .otp-cell { height: 52px; font-size: 25px; border-radius: 11px; } }
+@media (max-width: 359px) { .otp-cells { gap: 5px; } .otp-cell { height: 46px; font-size: 23px; border-radius: 9px; } }
+@media (forced-colors: active) { .otp-input > input { position: relative; height: 56px; color: CanvasText; caret-color: CanvasText; border: 1px solid ButtonText; padding: 8px; } .otp-cells { display: none; } }

@@ -36,6 +36,8 @@ services:
       Email__ApiKey: ${BREVO_EMAIL_API_KEY:-}
       Email__SenderEmail: ${BREVO_EMAIL_SENDER:-}
       Email__SenderName: ${BREVO_EMAIL_SENDER_NAME:-alinea.}
+      Email__LogoUrl: ${BREVO_EMAIL_LOGO_URL:-}
+      Email__SecurityIllustrationUrl: ${BREVO_EMAIL_SECURITY_ILLUSTRATION_URL:-}
       Sms__Provider: ${SMS_PROVIDER:-Disabled}
       Sms__DevelopmentInboxKey: ${DEV_SMS_INBOX_KEY:-}
       Sms__Brevo__ApiKey: ${BREVO_API_KEY:-}

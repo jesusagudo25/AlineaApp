@@ -30,6 +30,6 @@ export function FinanceArtwork() {
 
 export function StepArtwork({ complete }: { complete: boolean }) {
   return <span className="auth-step-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    {complete ? <><circle cx="24" cy="24" r="17" /><path d="m16 24 6 6 11-12" /></> : <><rect x="5" y="10" width="38" height="28" rx="5" /><path d="m6 13 18 13 18-13" /></>}
+    {complete ? <><circle cx="24" cy="24" r="17" /><path d="m16 24 6 6 11-12" /></> : <><path d="m24 5 15 6v12c0 10-15 18-15 18S9 33 9 23V11Z" /><circle cx="24" cy="21" r="3" /><path d="M24 24v5" /></>}
   </svg></span>;
 }

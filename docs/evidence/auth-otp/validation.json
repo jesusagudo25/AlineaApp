@@ -1,0 +1,31 @@
+{
+  "checks": [
+    "OTP generated in isolated DevelopmentMailbox with device cookie",
+    "verification disabled while empty",
+    "native autocomplete and numeric mobile keyboard",
+    "390px no horizontal overflow",
+    "verification disabled with five digits",
+    "typing six digits enables verification",
+    "visual progression fills six cells",
+    "native middle deletion",
+    "native insertion corrects middle digit",
+    "complete clipboard paste replaces existing code",
+    "invalid code rejected by real isolated API",
+    "invalid code marked accessibly",
+    "320px no horizontal overflow",
+    "resend cooldown retained",
+    "valid local OTP registers and reaches authenticated app",
+    "email preview renders two local PNGs mapped to sample HTTPS URLs",
+    "email digits copy as one contiguous synthetic code",
+    "email mobile fits viewport",
+    "email 320px fits viewport",
+    "email remains useful with blocked images",
+    "no frontend JavaScript errors"
+  ],
+  "isolatedDatabase": true,
+  "provider": "DevelopmentMailbox",
+  "realMessagesSent": false,
+  "emailPreviewOtp": "fictitious",
+  "emailPreviewImages": "local PNGs mapped to placeholder HTTPS URLs; upload to Brevo pending",
+  "physicalEmailClientsTested": false
+}

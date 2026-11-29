@@ -133,7 +133,7 @@ public sealed class EmailOtpTests
             Assert.Equal("https://api.brevo.com/v3/smtp/email", request.RequestUri!.AbsoluteUri);
             var json = JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct))!;
             Assert.Equal(Email, json["to"]![0]!["email"]!.GetValue<string>());
-            Assert.Contains("alinea.", json["htmlContent"]!.GetValue<string>());
+            Assert.Contains("AlineaApp", json["htmlContent"]!.GetValue<string>());
             return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
         });
         await using var factory = new AuthFactory { Channel = "Email", EmailTransport = handler };

@@ -89,6 +89,10 @@ main.ui-v2.auth-v2::after { bottom: -300px; left: -350px; box-shadow: 30px 55px 
 .ui-v2.auth-v2 .auth-passkey-link:hover { background: var(--primary-soft); }
 .ui-v2.auth-v2 .field-error { padding: 12px 16px; border: 1px solid #F2C9C3; background: #FFF3F0; border-radius: 12px; font-size: 14px; line-height: 1.6; }
 .ui-v2.auth-v2 .code-field { min-height: 68px; border-radius: 16px; font-size: 30px; letter-spacing: .4em; padding-left: calc(12px + .4em); font-variant-numeric: tabular-nums; }
+.ui-v2.auth-v2 .auth-otp-art { display: block; width: 320px; max-width: 100%; height: auto; margin: 0 auto 24px; }
+.ui-v2.auth-v2 .otp-expiry { display: flex; align-items: flex-start; gap: 10px; margin-top: 24px; font-size: 14px; }
+.ui-v2.auth-v2 .otp-expiry svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; }
+.ui-v2.auth-v2 .otp-expiry strong { color: var(--primary-dark); }
 .ui-v2.auth-v2 .auth-step-art { display: grid; place-items: center; width: 72px; height: 72px; background: var(--primary-soft); color: var(--primary-hover); border-radius: 22px; margin-bottom: 24px; }
 .ui-v2.auth-v2 .auth-step-art svg { width: 40px; height: 40px; }
 .ui-v2.auth-v2 .access-form-panel form > button:not(.primary-button) { width: 100%; margin-top: 8px; border-radius: 12px; }
@@ -145,6 +149,14 @@ main.ui-v2.auth-v2::after { bottom: -300px; left: -350px; box-shadow: 30px 55px 
   .ui-v2.auth-step-profile .access-context .auth-finance-art { display: none; }
   .ui-v2.auth-step-code .access-context > p,
   .ui-v2.auth-step-profile .access-context > p { display: none; }
+  .ui-v2.auth-step-code .auth-brand { text-align: center; margin-bottom: 12px; }
+  .ui-v2.auth-step-code .auth-brand .official-brand { margin-inline: auto; }
+  .ui-v2.auth-step-code .access-context h1 { display: none; }
+  .ui-v2.auth-step-code .auth-otp-art { width: 200px; height: auto; margin: 0 auto 8px; }
+  .ui-v2.auth-step-code .access-form-panel { margin-top: 8px; }
+  .ui-v2.auth-step-code .auth-step-art { width: 52px; height: 52px; border-radius: 16px; margin-bottom: 16px; }
+  .ui-v2.auth-step-code .auth-step-art svg { width: 30px; height: 30px; }
+  .ui-v2.auth-step-code .otp-expiry { margin-top: 20px; font-size: 12px; }
 }
 @media (max-width: 359px) {
   main.ui-v2.auth-v2 { padding-inline: 16px; }

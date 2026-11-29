@@ -8,6 +8,7 @@ import { SecurityPanel } from './SecurityPanel';
 import { FormSheet } from '../finance/ProductUI';
 import { Brand } from '../../components/Brand';
 import { FinanceArtwork, PasskeyIcon, StepArtwork } from './AuthArtwork';
+import { OtpInput } from '../../components/OtpInput';
 
 type Profile = { id: string; phone: string; name: string | null; email: string | null };
 function profile(value: unknown): Profile {
@@ -130,7 +131,7 @@ export function AuthApp() {
   return <main className={`ui-v2 auth-v2 auth-step-${stage}`}><header className="auth-brand"><Brand /></header>
     <section className="access-layout" aria-labelledby="auth-title">
       <div className="access-context">
-        <FinanceArtwork />
+        {stage === 'code' ? <img className="auth-otp-art" src="/brand/otp-security.svg" alt="" width="300" height="230" /> : <FinanceArtwork />}
         <h1 id="auth-title">Tu dinero, más claro.</h1>
         <p>Un espacio para entender tus finanzas y seguir con tu día.</p>
         <div className="access-principle"><Icon name="lock" /><div><strong>Un espacio privado</strong><p>{emailDelivery ? 'Entra con un código en tu correo autorizado.' : 'Verifica tu teléfono para acceder a tu perfil.'}</p></div></div>
@@ -145,7 +146,7 @@ export function AuthApp() {
         {(stage === 'code' || stage === 'profile') && <StepArtwork complete={stage === 'profile'} />}
         <h2 ref={heading} tabIndex={-1}>{stage === 'loading' ? 'Comprobando sesión…' : stage === 'session' ? 'Tu perfil' : stage === 'code' ? emailDelivery ? 'Revisa tu correo' : 'Verificar tu teléfono' : stage === 'profile' ? 'Completar registro' : purpose === 'register' ? 'Crear acceso' : 'Entrar a AlineaApp'}</h2>
         {stage !== 'loading' && stage !== 'session' && <p className="form-intro">{stage === 'phone' ? emailDelivery ? 'Usa tu teléfono habitual. Enviaremos el código al correo autorizado para tu cuenta.' : 'Verifica tu teléfono con un código de un solo uso.' : stage === 'code' ? emailDelivery ? 'Si tu número tiene acceso, recibirás el código en su correo autorizado.' : 'Introduce el código para continuar.' : emailDelivery ? 'Correo verificado. ¿Cómo te llamamos?' : 'Tu teléfono está verificado. Completa los datos opcionales.'}</p>}
-        {error && <p className="field-error" role="alert">{error}</p>}
+        {error && <p className="field-error" role="alert" id="auth-error">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         {stage !== 'loading' && <form onSubmit={event => void submit(event)}>
           {stage === 'phone' && <>
@@ -156,15 +157,15 @@ export function AuthApp() {
           </>}
           {stage === 'code' && <>
             <label htmlFor="code">Código de seis dígitos</label>
-            <input className="code-field" id="code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={event => setCode(event.target.value.replace(/\D/g, ''))} disabled={busy} aria-describedby="code-hint" />
-            <p className="field-hint" id="code-hint">El código vence en cinco minutos y solo se puede usar una vez.</p>
+            <OtpInput id="code" value={code} onChange={setCode} disabled={busy} invalid={!!error} describedBy={`code-hint${error ? ' auth-error' : ''}`} />
+            <p className="field-hint otp-expiry" id="code-hint"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" /></svg><span>El código vence en <strong>5 minutos.</strong> Solo puedes usarlo una vez.</span></p>
           </>}
           {stage === 'profile' && <>
             {maskedDestination && <p className="field-hint">Correo verificado: {maskedDestination}</p>}
             <p>Tu nombre es opcional.</p>
             <label htmlFor="name">Nombre (opcional)</label><div className="phone-field"><input id="name" autoComplete="name" maxLength={120} value={name} onChange={event => setName(event.target.value)} disabled={busy} /></div>
           </>}
-          <button className="primary-button" type="submit" disabled={busy || (stage === 'phone' && delivery === 'unavailable')}>{busy ? 'Procesando…' : stage === 'phone' ? 'Solicitar código' : stage === 'code' ? 'Verificar código' : 'Completar registro'}<Icon name="arrow" /></button>
+          <button className="primary-button" type="submit" disabled={busy || (stage === 'code' && code.length !== 6) || (stage === 'phone' && delivery === 'unavailable')}>{busy ? 'Procesando…' : stage === 'phone' ? 'Solicitar código' : stage === 'code' ? 'Verificar código' : 'Completar registro'}<Icon name="arrow" /></button>
           {stage === 'code' && <button type="button" disabled={busy || seconds > 0} onClick={() => void act(request)}>{seconds > 0 ? `Reenviar en ${seconds} s` : 'Reenviar código'}</button>}
           {stage !== 'phone' && <button type="button" disabled={busy} onClick={reset}>Volver al teléfono</button>}
         </form>}
