@@ -21,6 +21,16 @@ Nuevo gasto: pantalla completa móvil y panel escritorio. Gasto inicial / Ingres
 
 ## Patrones globales
 
+### Identidad oficial y autenticación
+
+Los cuatro PNG de `design/references/auth/` son las referencias obligatorias de acceso móvil/escritorio. Se inspeccionaron junto con los cuatro logos de `logos/`. El logo horizontal oficial sustituye el texto «alinea.» en el acceso y encabezado compartido; el símbolo cuadrado oficial se usa como favicon. `frontend/src/components/Brand.tsx` centraliza la marca. Derivados locales en `frontend/public/brand/`, recortados al área visible, con proporción y transparencia conservadas: horizontal 720×147, símbolo 192×192 y favicon 32×32. Fuentes originales: `10_08_40 AM-1.png` y `10_08_42 AM-3.png` de `docs/logos/`. No redibujar ni aplicar filtros de color; las otras variantes oficiales permanecen disponibles como originales.
+
+Acceso: fondo #F5FAFF con arcos azul pálido, superficie blanca y borde #D9E4F0; tarjeta de 28–30px y controles de 16px como excepción de autenticación a los radios globales. Escritorio: contexto e ilustración financiera a la izquierda y formulario a la derecha. Móvil: secuencia vertical con scroll natural, sin contenido fijo sobre el formulario. Passkeys: tarjeta centrada, símbolo de verificación coherente con el mockup, acción real y alternativa por correo. Mantener la aclaración del método de desbloqueo del dispositivo; el icono no promete Face ID. Azul accesible #0673CC para acciones con texto blanco, sin copiar el degradado brillante del mockup. Plus Jakarta Sans local en todo el flujo.
+
+OTP y cierre de registro reutilizan la tarjeta, con ilustraciones vectoriales decorativas de correo y confirmación. Una sola entrada numérica admite pegado y autocompletado `one-time-code`. Teléfono como identificador, correo resuelto en servidor, destino enmascarado únicamente tras verificación y sin promesas de entrega para números no elegibles. Los avisos de buzón local aparecen solo cuando el servidor informa ese modo.
+
+Evidencia visual y recorrido aislado: `docs/evidence/auth-visual/`, 390×844, 320×740 y 1440×900. El logo oficial, las ilustraciones SVG y el azul accesible son diferencias deliberadas frente al raster de referencia. No incorporar estos mockups como fondos ni añadir PWA.
+
 AUTH V2.2: acceso minimalista con «Bienvenido de nuevo», Passkey principal y «Usar código por correo» alternativo. Activación opcional tras OTP y gestión propia en Seguridad dentro de Ajustes. Sin botones biométricos simulados ni promesa de Face ID exclusivo. Mantener los tokens y componentes aprobados.
 
 - Acceso: marca, mensaje breve y panel sin navegación privada. Registro y OTP mantienen seguridad y comportamiento existentes. Perfil en Ajustes, teléfono enmascarado.

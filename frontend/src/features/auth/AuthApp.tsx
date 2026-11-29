@@ -6,6 +6,8 @@ import './auth.css';
 import { passkeyMessage, passkeysSupported, usePasskey } from './passkeys';
 import { SecurityPanel } from './SecurityPanel';
 import { FormSheet } from '../finance/ProductUI';
+import { Brand } from '../../components/Brand';
+import { FinanceArtwork, PasskeyIcon, StepArtwork } from './AuthArtwork';
 
 type Profile = { id: string; phone: string; name: string | null; email: string | null };
 function profile(value: unknown): Profile {
@@ -103,16 +105,16 @@ export function AuthApp() {
   function expired() { setUser(null); setPurpose('login'); setSecurityOpen(false); setOfferPasskey(false); setEmailForm(false); reset(); setError('Tu sesión ha vencido. Inicia sesión de nuevo.'); }
   function enterByEmail() { void act(async () => { await authApi('/logout', {}); setUser(null); setPurpose('login'); setSecurityOpen(false); setOfferPasskey(false); setEmailForm(true); reset(); }); }
 
-  if (stage === 'phone' && passkeysEnabled && !emailForm) return <main className="ui-v2 auth-v2 passkey-access"><span className="auth-brand">alinea.</span>
+  if (stage === 'phone' && passkeysEnabled && !emailForm) return <main className="ui-v2 auth-v2 passkey-access"><header className="auth-brand"><Brand /></header>
     <section className="passkey-welcome" aria-labelledby="welcome-title" aria-busy={busy}>
-      <span className="passkey-emblem"><Icon name="lock" /></span><h1 id="welcome-title">Bienvenido de nuevo.</h1><p>Tu dinero, más claro. Entra y sigue con tu día.</p>
+      <span className="passkey-emblem"><PasskeyIcon /><span className="auth-spark" aria-hidden="true" /></span><h1 id="welcome-title">Bienvenido de nuevo.</h1><p>Tu dinero, más claro. Entra y sigue con tu día.</p>
       {error && <p role="alert" className="field-error">{error}</p>}
       {passkeysSupported() ? <><button className="primary-button" disabled={busy} onClick={() => void act(async () => {
         const controller = new AbortController(); passkeyAbort.current = controller;
         try { await usePasskey('login', undefined, controller.signal); setUser(profile(await authApi('/session'))); setStage('session'); setOfferPasskey(false); }
         catch (cause) { throw new AuthError(400, passkeyMessage(cause)); }
         finally { passkeyAbort.current = null; }
-      })}>{busy ? 'Esperando al dispositivo…' : 'Entrar con Passkey'}<Icon name="arrow" /></button>
+      })}><PasskeyIcon /><span>{busy ? 'Esperando al dispositivo…' : 'Entrar con Passkey'}</span><Icon name="arrow" /></button>
       <p className="field-hint">Tu dispositivo puede pedirte su código, huella o reconocimiento facial.</p></>
         : <p>Las Passkeys necesitan una conexión segura y un navegador compatible. Puedes entrar por correo.</p>}
       {busy && <button className="secondary-button" onClick={() => passkeyAbort.current?.abort()}>Cancelar verificación</button>}
@@ -125,21 +127,22 @@ export function AuthApp() {
     {securityOpen && <FormSheet title="Activar Passkey" onClose={() => setSecurityOpen(false)}><SecurityPanel onExpired={expired} onEmail={enterByEmail} onAdded={() => setOfferPasskey(false)} /></FormSheet>}
     <CatalogApp profile={<div className="security-profile"><header className="session-header"><div><h2>Tu perfil</h2><p>{user.name || 'Mi cuenta'} · <span>•••• {user.phone.slice(-4)}</span></p>{user.email && <p>{user.email}</p>}</div><button className="secondary-button" disabled={busy} onClick={() => void act(async () => { await authApi('/logout', {}); setUser(null); setPurpose('login'); setEmailForm(false); reset(); })}>Cerrar sesión</button></header>{passkeysEnabled && !securityOpen && <SecurityPanel onExpired={expired} onEmail={enterByEmail} />}</div>} onSessionExpired={expired} />
   </main>;
-  return <main className="ui-v2 auth-v2"><span className="auth-brand">alinea.</span>
+  return <main className={`ui-v2 auth-v2 auth-step-${stage}`}><header className="auth-brand"><Brand /></header>
     <section className="access-layout" aria-labelledby="auth-title">
       <div className="access-context">
+        <FinanceArtwork />
         <h1 id="auth-title">Tu dinero, más claro.</h1>
         <p>Un espacio para entender tus finanzas y seguir con tu día.</p>
         <div className="access-principle"><Icon name="lock" /><div><strong>Un espacio privado</strong><p>{emailDelivery ? 'Entra con un código en tu correo autorizado.' : 'Verifica tu teléfono para acceder a tu perfil.'}</p></div></div>
-        {delivery === 'local-email' && <div className="preview-note"><p>Pruebas locales: no se envían correos reales.</p></div>}
-        {delivery === 'local-test' && <div className="preview-note"><p>Pruebas locales: no se envían SMS reales.</p></div>}
+        {delivery === 'local-email' && <div className="preview-note"><span aria-hidden="true">ⓘ</span><p>Pruebas locales: no se envían correos reales.</p></div>}
+        {delivery === 'local-test' && <div className="preview-note"><span aria-hidden="true">ⓘ</span><p>Pruebas locales: no se envían SMS reales.</p></div>}
       </div>
       <div className="access-form-panel" aria-busy={busy || stage === 'loading'}>
         {stage === 'phone' && <div className="preview-switch" aria-label="Tipo de acceso">
           <button disabled={busy} aria-pressed={purpose === 'login'} onClick={() => setPurpose('login')}>Iniciar sesión</button>
           <button disabled={busy} aria-pressed={purpose === 'register'} onClick={() => setPurpose('register')}>Registrarme</button>
         </div>}
-        {stage === 'phone' && passkeysEnabled && <button className="secondary-button" disabled={busy} onClick={() => { setEmailForm(false); setError(''); }}>Usar Passkey</button>}
+        {(stage === 'code' || stage === 'profile') && <StepArtwork complete={stage === 'profile'} />}
         <h2 ref={heading} tabIndex={-1}>{stage === 'loading' ? 'Comprobando sesión…' : stage === 'session' ? 'Tu perfil' : stage === 'code' ? emailDelivery ? 'Revisa tu correo' : 'Verificar tu teléfono' : stage === 'profile' ? 'Completar registro' : purpose === 'register' ? 'Crear acceso' : 'Entrar a AlineaApp'}</h2>
         {stage !== 'loading' && stage !== 'session' && <p className="form-intro">{stage === 'phone' ? emailDelivery ? 'Usa tu teléfono habitual. Enviaremos el código al correo autorizado para tu cuenta.' : 'Verifica tu teléfono con un código de un solo uso.' : stage === 'code' ? emailDelivery ? 'Si tu número tiene acceso, recibirás el código en su correo autorizado.' : 'Introduce el código para continuar.' : emailDelivery ? 'Correo verificado. ¿Cómo te llamamos?' : 'Tu teléfono está verificado. Completa los datos opcionales.'}</p>}
         {error && <p className="field-error" role="alert">{error}</p>}
@@ -165,6 +168,7 @@ export function AuthApp() {
           {stage === 'code' && <button type="button" disabled={busy || seconds > 0} onClick={() => void act(request)}>{seconds > 0 ? `Reenviar en ${seconds} s` : 'Reenviar código'}</button>}
           {stage !== 'phone' && <button type="button" disabled={busy} onClick={reset}>Volver al teléfono</button>}
         </form>}
+        {stage === 'phone' && passkeysEnabled && <button className="auth-passkey-link" disabled={busy} onClick={() => { setEmailForm(false); setError(''); }}><PasskeyIcon />Usar Passkey</button>}
       </div>
     </section>
   </main>;

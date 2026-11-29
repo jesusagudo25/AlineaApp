@@ -16,6 +16,4 @@ export function Icon({ name, className }: { name: IconName; className?: string }
   return <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }
 
-export function Brand() {
-  return <span className="brand"><span className="brand-symbol" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5h7M8 12h11M4 19h15" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></span><span>alinea<span className="brand-app">app</span></span></span>;
-}
+export { Brand } from '../../components/Brand';

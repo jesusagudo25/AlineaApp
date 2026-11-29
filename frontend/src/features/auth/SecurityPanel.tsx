@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { authApi, AuthError, isRecord } from './api';
 import { passkeyMessage, passkeysSupported, usePasskey } from './passkeys';
 import { UiIcon } from '../finance/UiIcon';
+import { PasskeyIcon } from './AuthArtwork';
 
 type Passkey = { credentialId: string; name: string; createdAt: string };
 export function SecurityPanel({ onExpired, onEmail, onAdded }: { onExpired: () => void; onEmail: () => void; onAdded?: () => void }) {
@@ -31,7 +32,7 @@ export function SecurityPanel({ onExpired, onEmail, onAdded }: { onExpired: () =
     finally { if (!controller.signal.aborted) setBusy(false); }
   }
   return <section className="passkey-security" aria-labelledby="security-heading" aria-busy={busy || loading}>
-    <div className="security-title"><UiIcon name="lock" /><div><h2 id="security-heading">Seguridad</h2><p>Entra más rápido con una Passkey.</p></div></div>
+    <div className="security-title"><PasskeyIcon /><div><h2 id="security-heading">Seguridad</h2><p>Entra más rápido con una Passkey.</p></div></div>
     <p>Tu dispositivo confirma que eres tú con su método de desbloqueo. AlineaApp no recibe datos biométricos.</p>
     {loading && <p role="status">Cargando tus Passkeys…</p>}
     {error && <p role="alert" className="field-error">{error}</p>}{notice && <p role="status">{notice}</p>}

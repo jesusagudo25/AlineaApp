@@ -12,6 +12,7 @@ import { EmptyState, FormSheet, PageHeading } from './ProductUI';
 import { businessToday } from './transactions-api';
 import { QuickMovement } from './QuickMovement';
 import { UiIcon } from './UiIcon';
+import { Brand } from '../../components/Brand';
 
 type Form = { id: string | null; version?: string; name: string; kind: string; bankId: string; openingBalance: string; openingDate: string; isActive: boolean; confirm: boolean; locked: boolean };
 const titles: Record<Catalog, string> = { banks: 'Bancos', accounts: 'Cuentas', categories: 'Categorías' };
@@ -143,7 +144,7 @@ export function CatalogApp({ onSessionExpired, profile }: { onSessionExpired: ()
   function navigate(destination: Destination, quick = false) { setNotice(''); if (destination === 'catalogs') setCatalogTab('accounts'); if (quick) setQuickKind('expense'); setQuickExpense(quick); setSection(quick ? 'home' : destination); setVisit(value => value + 1); }
   useEffect(() => { if (visit) { content.current?.focus(); window.scrollTo({ top: 0 }); } }, [visit]);
   return <div className={`finance-shell shell-v2 ${quickExpense ? 'quick-open' : ''}`}><a className="skip-link" href="#finance-content">Ir al contenido financiero</a>
-    {!quickExpense && <header className="v2-brand"><button className="brand-word" onClick={() => navigate('home')} aria-label="alinea. · Inicio">alinea.</button><button className="profile-button" aria-label="Tu perfil y ajustes" onClick={() => navigate('settings')}><UiIcon name="user" /></button></header>}
+    {!quickExpense && <header className="v2-brand"><button className="brand-word" onClick={() => navigate('home')} aria-label="alinea. · Inicio"><Brand /></button><button className="profile-button" aria-label="Tu perfil y ajustes" onClick={() => navigate('settings')}><UiIcon name="user" /></button></header>}
     {!quickExpense && <nav className="finance-navigation" aria-label="Finanzas">{(Object.keys(labels) as (keyof typeof labels)[]).map(key => <button key={key} aria-current={active === key ? 'page' : undefined} onClick={() => navigate(key)}><UiIcon name={icons[key]} /><span>{labels[key]}</span></button>)}</nav>}
     <div id="finance-content" className="finance-content" ref={content} tabIndex={-1} key={`${section}-${visit}`}>
       {notice && <p className="v2-success" role="status">{notice}</p>}

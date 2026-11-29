@@ -1,0 +1,205 @@
+{
+  "geometry": [
+    {
+      "stage": "otp",
+      "size": "mobile",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "otp",
+      "size": "compact",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "otp",
+      "size": "desktop",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "otp-error",
+      "size": "mobile",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "otp-error",
+      "size": "compact",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "otp-error",
+      "size": "desktop",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "profile",
+      "size": "mobile",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "profile",
+      "size": "compact",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "profile",
+      "size": "desktop",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "activation",
+      "size": "mobile",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "activation",
+      "size": "compact",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "activation",
+      "size": "desktop",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "security",
+      "size": "mobile",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "security",
+      "size": "compact",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "security",
+      "size": "desktop",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "dashboard",
+      "size": "mobile",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "dashboard",
+      "size": "compact",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "dashboard",
+      "size": "desktop",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "passkey",
+      "size": "mobile",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "passkey",
+      "size": "compact",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "passkey",
+      "size": "desktop",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "login",
+      "size": "mobile",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "login",
+      "size": "compact",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "login",
+      "size": "desktop",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "register",
+      "size": "mobile",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "register",
+      "size": "compact",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    },
+    {
+      "stage": "register",
+      "size": "desktop",
+      "overflow": false,
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "logoLoaded": true
+    }
+  ],
+  "pageErrors": 0,
+  "realMessagesSent": false,
+  "virtualAuthenticator": true,
+  "physicalFaceIdTested": false,
+  "flows": [
+    "registration",
+    "incorrect-otp-rejected",
+    "local-email-otp",
+    "passkey-registration",
+    "passwordless-login",
+    "authenticated-dashboard"
+  ]
+}
