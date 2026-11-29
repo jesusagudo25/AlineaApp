@@ -1,0 +1,12 @@
+npm.cmd run test -- src/features/finance/Dashboard.test.tsx src/features/finance/CatalogApp.test.tsx src/features/finance/TransactionsApp.test.tsx src/features/finance/PlanningApp.test.tsx
+
+ RUN  v5.1.0 D:/ActiveDirectory/Projects/AlineaApp/frontend
+
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Start at  21:35:45
+   Duration  2.61s (environment 53%, tests 23%, setup 14%, transform 7%, import 3%)
+
+npm notice run alinea-frontend@0.0.0 test
+npm notice run vitest run src/features/finance/Dashboard.test.tsx src/features/finance/CatalogApp.test.tsx src/features/finance/TransactionsApp.test.tsx src/features/finance/PlanningApp.test.tsx

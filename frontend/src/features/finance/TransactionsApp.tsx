@@ -8,7 +8,7 @@ const kinds = { expense: 'Gasto', income: 'Ingreso', transfer: 'Transferencia', 
 type Form = { id?: string; version?: string; requestId: string; kind: Movement['kind']; accountId: string; destinationAccountId: string; categoryId: string; amount: string; date: string; description: string; reason: string };
 type Filters = { from: string; to: string; accountId: string; categoryId: string; kind: string };
 const emptyFilters: Filters = { from: '', to: '', accountId: '', categoryId: '', kind: '' };
-export function TransactionsApp({ onSessionExpired }: { onSessionExpired: () => void }) {
+export function TransactionsApp({ onSessionExpired, initialExpense = false }: { onSessionExpired: () => void; initialExpense?: boolean }) {
   const [accountRows, setAccounts] = useState<Account[]>([]), [categoryRows, setCategories] = useState<Category[]>([]);
   const [cardRows, setCards] = useState<Card[]>([]);
   const [data, setData] = useState<History | null>(null), [filters, setFilters] = useState(emptyFilters), [draft, setDraft] = useState(emptyFilters);
@@ -17,6 +17,8 @@ export function TransactionsApp({ onSessionExpired }: { onSessionExpired: () => 
   const [selected, setSelected] = useState<ReturnType<typeof detail> | null>(null), [voidReason, setVoidReason] = useState('');
   const [voidKey, setVoidKey] = useState(() => crypto.randomUUID());
   const request = useRef<AbortController | null>(null), first = useRef<HTMLSelectElement>(null);
+  const openedQuickExpense = useRef(false);
+  useEffect(() => { if (initialExpense && !loading && !error && !openedQuickExpense.current) { openedQuickExpense.current = true; start('expense'); } }, [initialExpense, loading, error]);
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => { if (form) first.current?.focus(); }, [form?.id, form !== null]);
   function fail(cause: unknown) {

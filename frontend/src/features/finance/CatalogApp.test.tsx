@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CatalogApp } from './CatalogApp';
+import { CatalogContent } from './CatalogApp';
 import { catalogRequest } from './api';
 import { AuthError } from '../auth/api';
 vi.mock('./api', async original => ({ ...await original<typeof import('./api')>(), catalogRequest: vi.fn() }));
@@ -9,7 +9,7 @@ beforeEach(() => { api.mockReset(); api.mockResolvedValue([]); });
 
 describe('catálogos financieros', () => {
   it('muestra carga, vacío y navegación sin balances inventados', async () => {
-    render(<CatalogApp onSessionExpired={vi.fn()} />);
+    render(<CatalogContent onSessionExpired={vi.fn()} />);
     expect(screen.getByRole('status')).toHaveTextContent('Cargando');
     expect(await screen.findByText('No hay cuentas activas. Añade la primera para comenzar.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Bancos' }));
@@ -18,7 +18,7 @@ describe('catálogos financieros', () => {
   });
   it('conserva un fallo de carga al navegar y permite reintento', async () => {
     api.mockRejectedValue(new TypeError('Network failure'));
-    render(<CatalogApp onSessionExpired={vi.fn()} />);
+    render(<CatalogContent onSessionExpired={vi.fn()} />);
     await screen.findByRole('alert');
     fireEvent.click(screen.getByRole('button', { name: 'Bancos' }));
     expect(screen.getByRole('alert')).toBeInTheDocument();
@@ -26,7 +26,7 @@ describe('catálogos financieros', () => {
     await screen.findByText('No hay bancos activos. Añade el primero para comenzar.');
   });
   it('asocia validación al formulario sin guardar nombres vacíos', async () => {
-    render(<CatalogApp onSessionExpired={vi.fn()} />); await screen.findByText(/No hay cuentas/);
+    render(<CatalogContent onSessionExpired={vi.fn()} />); await screen.findByText(/No hay cuentas/);
     fireEvent.click(screen.getByRole('button', { name: 'Bancos' }));
     fireEvent.click(screen.getByRole('button', { name: 'Añadir banco' }));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
@@ -35,7 +35,7 @@ describe('catálogos financieros', () => {
     expect(api).not.toHaveBeenCalledWith('banks', 'POST', expect.anything(), expect.anything());
   });
   it('muestra duplicado del servidor sin falsa confirmación y permite corregir', async () => {
-    render(<CatalogApp onSessionExpired={vi.fn()} />); await screen.findByText(/No hay cuentas/);
+    render(<CatalogContent onSessionExpired={vi.fn()} />); await screen.findByText(/No hay cuentas/);
     fireEvent.click(screen.getByRole('button', { name: 'Bancos' }));
     fireEvent.click(screen.getByRole('button', { name: 'Añadir banco' }));
     fireEvent.change(screen.getByLabelText('Nombre', { exact: true }), { target: { value: 'Banco ensayo' } });
@@ -46,7 +46,7 @@ describe('catálogos financieros', () => {
     expect(screen.queryByText('Cambios guardados.')).not.toBeInTheDocument();
   });
   it('guarda cuenta con montos como cadenas y protege doble envío', async () => {
-    render(<CatalogApp onSessionExpired={vi.fn()} />); await screen.findByText(/No hay cuentas/);
+    render(<CatalogContent onSessionExpired={vi.fn()} />); await screen.findByText(/No hay cuentas/);
     fireEvent.click(screen.getByRole('button', { name: 'Añadir cuenta' }));
     fireEvent.change(screen.getByLabelText('Nombre', { exact: true }), { target: { value: 'Efectivo ensayo' } });
     fireEvent.change(screen.getByLabelText('Saldo inicial (USD)'), { target: { value: '9999999999999999.99' } });
@@ -60,7 +60,7 @@ describe('catálogos financieros', () => {
   });
   it('ante 401 pide renovar sesión y no muestra datos privados', async () => {
     api.mockRejectedValue(new AuthError(401, 'Sesión vencida')); const expired = vi.fn();
-    render(<CatalogApp onSessionExpired={expired} />); await waitFor(() => expect(expired).toHaveBeenCalled());
+    render(<CatalogContent onSessionExpired={expired} />); await waitFor(() => expect(expired).toHaveBeenCalled());
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 });

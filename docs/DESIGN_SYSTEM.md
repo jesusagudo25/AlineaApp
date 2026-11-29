@@ -1,6 +1,10 @@
-# Dirección visual propuesta · Fase 00B
+# Registro histórico de la propuesta visual · Fase 00B
 
-**Estado: pendiente de aprobación visual del propietario.** Sustituye la pantalla de fundaciones como propuesta de UI; no declara definitiva esta paleta ni autoriza propagar componentes a otros módulos.
+**Estado: propuesta visual rechazada por no corresponder a la referencia seleccionada.** Fase 00B cerrada únicamente como prototipo técnico. La paleta, el símbolo y los componentes descritos abajo no constituyen la identidad definitiva de AlineaApp.
+
+Las secciones siguientes conservan el registro histórico de 00B y sus evidencias; sus descripciones de sesión, navegación y estados corresponden a aquel prototipo. No son instrucciones de diseño vigente.
+
+En Fase 02E se integró el inicio financiero autenticado y se ajustaron navegación, legibilidad y formularios mediante estilos acotados a la aplicación financiera. Las referencias originales no están disponibles en el repositorio; no se afirma una comparación visual con ellas. La presentación actual es provisional y su aprobación estética sigue pendiente. Véanse [resultado y capturas de 02E](FASE-02E-RESULTADOS.md).
 
 ## Principios
 

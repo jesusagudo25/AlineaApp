@@ -1,0 +1,40 @@
+{
+  "at": "2026-11-23T02:41:51.698Z",
+  "node": "v22.23.1",
+  "dotnet": "10.0.404",
+  "branch": "main",
+  "head": "a07e98f",
+  "containers": [
+    "alinea-local-api-1 | Up 5 hours (healthy) | 8080/tcp",
+    "alinea-local-frontend-1 | Up 5 hours (healthy) | 127.0.0.1:8080->8080/tcp",
+    "alinea-local-postgres-1 | Up 5 hours (healthy) | 5432/tcp"
+  ],
+  "containerState": [
+    "/alinea-local-api-1 | running | 2026-11-22T22:09:11.205417763Z | 1",
+    "/alinea-local-frontend-1 | running | 2026-11-22T22:09:07.549495973Z | 0",
+    "/alinea-local-postgres-1 | running | 2026-11-22T22:09:07.568964626Z | 0"
+  ],
+  "temporaryPorts": [
+    {
+      "port": 5084,
+      "listening": false
+    },
+    {
+      "port": 5174,
+      "listening": false
+    },
+    {
+      "port": 5544,
+      "listening": false
+    }
+  ],
+  "backendChanged": false,
+  "authChanged": false,
+  "infraChanged": false,
+  "sensitivePatternScan": {
+    "files": 18,
+    "findings": 0,
+    "scope": "Changed/new text artifacts excluding original contracts; heuristic patterns only."
+  },
+  "referenceImagesFoundOutsideGeneratedArtifacts": 0
+}

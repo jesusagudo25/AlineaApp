@@ -1,0 +1,9 @@
+migrations 
+------------
+          2
+(1 row)
+
+ financial_tables 
+------------------
+                0
+(1 row)

@@ -4,13 +4,15 @@ import { accounts, banks, categories, catalogRequest, money, type Account, type 
 import './catalog.css';
 import { TransactionsApp } from './TransactionsApp';
 import { PlanningApp } from './PlanningApp';
+import { Dashboard, type Destination } from './Dashboard';
+import './experience.css';
 
 type Form = { id: string | null; version?: string; name: string; kind: string; bankId: string; openingBalance: string; openingDate: string; isActive: boolean; confirm: boolean; locked: boolean };
 const titles: Record<Catalog, string> = { banks: 'Bancos', accounts: 'Cuentas', categories: 'Categorías' };
 const singular: Record<Catalog, string> = { banks: 'banco', accounts: 'cuenta', categories: 'categoría' };
 function emptyForm(tab: Catalog): Form { return { id: null, name: '', kind: tab === 'accounts' ? 'cash' : 'expense', bankId: '', openingBalance: '', openingDate: '', isActive: true, confirm: false, locked: false }; }
 
-function CatalogContent({ onSessionExpired }: { onSessionExpired: () => void }) {
+export function CatalogContent({ onSessionExpired }: { onSessionExpired: () => void }) {
   const [tab, setTab] = useState<Catalog>('accounts');
   const [bankRows, setBanks] = useState<Bank[]>([]);
   const [accountRows, setAccounts] = useState<Account[]>([]);
@@ -121,7 +123,17 @@ function CatalogContent({ onSessionExpired }: { onSessionExpired: () => void }) 
 }
 
 export function CatalogApp({ onSessionExpired }: { onSessionExpired: () => void }) {
-  const [section, setSection] = useState<'catalogs' | 'movements' | 'cards' | 'commitments'>('catalogs');
-  const labels = { movements: 'Movimientos', catalogs: 'Catálogos', cards: 'Tarjetas', commitments: 'Compromisos' } as const;
-  return <><nav className="finance-sections" aria-label="Finanzas">{(Object.keys(labels) as Array<keyof typeof labels>).map(key => <button key={key} className="secondary-button" aria-current={section === key ? 'page' : undefined} onClick={() => setSection(key)}>{labels[key]}</button>)}</nav>{section === 'catalogs' ? <CatalogContent onSessionExpired={onSessionExpired} /> : section === 'movements' ? <TransactionsApp onSessionExpired={onSessionExpired} /> : <PlanningApp key={section} mode={section} onSessionExpired={onSessionExpired} />}</>;
+  const [section, setSection] = useState<Destination>('home');
+  const [quickExpense, setQuickExpense] = useState(false), [visit, setVisit] = useState(0);
+  const content = useRef<HTMLDivElement>(null);
+  const labels = { home: 'Inicio', movements: 'Movimientos', catalogs: 'Cuentas', cards: 'Tarjetas', commitments: 'Compromisos' } as const;
+  const symbols = { home: 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z', movements: 'M4 7h16M16 3l4 4-4 4M20 17H4m4-4-4 4 4 4', catalogs: 'M3 6h18v15H3Zm0 4h18m-6 5h3', cards: 'M3 5h18v14H3Zm0 5h18m-14 5h4', commitments: 'M4 5h16v16H4Zm0 5h16M8 2v6m8-6v6' };
+  function navigate(destination: Destination, quick = false) { setQuickExpense(quick); setSection(destination); setVisit(value => value + 1); }
+  useEffect(() => { if (visit) { content.current?.focus(); window.scrollTo({ top: 0 }); } }, [visit]);
+  return <div className="finance-shell"><a className="skip-link" href="#finance-content">Ir al contenido financiero</a>
+    <nav className="finance-navigation" aria-label="Finanzas">{(Object.keys(labels) as Destination[]).map(key => <button key={key} aria-current={section === key ? 'page' : undefined} onClick={() => navigate(key)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={symbols[key]} /></svg><span>{labels[key]}</span></button>)}</nav>
+    <div id="finance-content" className="finance-content" ref={content} tabIndex={-1} key={`${section}-${visit}`}>
+      {section === 'home' ? <Dashboard onSessionExpired={onSessionExpired} navigate={navigate} /> : section === 'catalogs' ? <CatalogContent onSessionExpired={onSessionExpired} /> : section === 'movements' ? <TransactionsApp initialExpense={quickExpense} onSessionExpired={onSessionExpired} /> : <PlanningApp mode={section} onSessionExpired={onSessionExpired} />}
+    </div>
+  </div>;
 }
