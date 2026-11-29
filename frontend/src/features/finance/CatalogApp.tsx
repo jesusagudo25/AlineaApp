@@ -13,6 +13,7 @@ import { businessToday } from './transactions-api';
 import { QuickMovement } from './QuickMovement';
 import { UiIcon } from './UiIcon';
 import { Brand } from '../../components/Brand';
+import { InstallApp } from '../../pwa/Pwa';
 
 type Form = { id: string | null; version?: string; name: string; kind: string; bankId: string; openingBalance: string; openingDate: string; isActive: boolean; confirm: boolean; locked: boolean };
 const titles: Record<Catalog, string> = { banks: 'Bancos', accounts: 'Cuentas', categories: 'Categorías' };
@@ -156,7 +157,7 @@ export function CatalogApp({ onSessionExpired, profile }: { onSessionExpired: ()
           { title: 'Categorías', description: 'Organiza gastos e ingresos', icon: 'tag', catalog: 'categories' },
           { title: 'Tarjetas', description: 'Débito, crédito, compras y pagos', icon: 'card', destination: 'cards' },
           { title: 'Compromisos', description: 'Lo que tienes previsto', icon: 'calendar', destination: 'commitments' }
-        ] as const).map(row => <button className="settings-row" key={row.title} onClick={() => { if ('catalog' in row) { navigate('catalogs'); setCatalogTab(row.catalog); } else navigate(row.destination); }}><span className="list-symbol"><UiIcon name={row.icon} /></span><span><strong>{row.title}</strong>{' '}<small>{row.description}</small></span><UiIcon name="chevron" /></button>)}</div></div></section>
+        ] as const).map(row => <button className="settings-row" key={row.title} onClick={() => { if ('catalog' in row) { navigate('catalogs'); setCatalogTab(row.catalog); } else navigate(row.destination); }}><span className="list-symbol"><UiIcon name={row.icon} /></span><span><strong>{row.title}</strong>{' '}<small>{row.description}</small></span><UiIcon name="chevron" /></button>)}<InstallApp /></div></div></section>
         : section === 'catalogs' ? <CatalogContent initialTab={catalogTab} onSessionExpired={onSessionExpired} /> : section === 'movements' ? <TransactionsApp onQuick={kind => { navigate('home', true); setQuickKind(kind); }} onSessionExpired={onSessionExpired} /> : <PlanningApp mode={section} onSessionExpired={onSessionExpired} />}
     </div>
   </div>;

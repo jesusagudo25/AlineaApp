@@ -22,3 +22,5 @@ Acceso: fondo azul pálido con arcos discretos, tarjeta blanca amplia, dos colum
 - Entregar capturas representativas por módulo, resultado y discrepancias breves. La identidad está aprobada; no confundirlo con aprobación automática de cada pantalla. Dejar la aplicación integral disponible para revisión.
 
 No cambiar backend, migraciones, Docker, infraestructura o datos habituales. No añadir recursos remotos en runtime ni dependencias UI sin necesidad. Conservar evidencia histórica de 00B como rechazada, sin usarla de dirección vigente. Sin commits, pushes o despliegues.
+
+PWA V1 está autorizada por separado en `docs/contracts/PWA-V1.md`: iconos derivados del símbolo oficial, `viewport-fit=cover`, áreas seguras y ayuda en Ajustes. Mantener las pantallas aprobadas. Comprobar teclado/visualViewport y formulario de gasto; diferir avisos de actualización mientras hay formularios activos. Solo archivos públicos versionados en caché, nunca API ni información privada; sin escrituras offline ni push. La validación de escritorio o emulación no demuestra instalación física en iOS.

@@ -15,9 +15,15 @@ export function QuickMovement({ onClose, onSaved, onSetup, onSessionExpired, ini
   useEffect(() => { heading.current?.focus(); return () => request.current?.abort(); }, []);
   useEffect(() => {
     const viewport = window.visualViewport;
-    function resize() { screen.current?.style.setProperty('--quick-height', `${viewport?.height ?? window.innerHeight}px`); if (document.activeElement instanceof HTMLInputElement) document.activeElement.scrollIntoView({ block: 'nearest' }); }
+    function resize() {
+      const top = Math.max(0, (screen.current?.getBoundingClientRect().top ?? 0) - (viewport?.offsetTop ?? 0));
+      screen.current?.style.setProperty('--quick-height', `${Math.max(160, (viewport?.height ?? window.innerHeight) - top)}px`);
+      if (document.activeElement instanceof HTMLInputElement) document.activeElement.scrollIntoView({ block: 'nearest' });
+    }
     resize(); viewport?.addEventListener('resize', resize);
-    return () => viewport?.removeEventListener('resize', resize);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
+    const root = document.getElementById('root'); if (root) observer?.observe(root);
+    return () => { viewport?.removeEventListener('resize', resize); observer?.disconnect(); };
   }, []);
   useEffect(() => {
     const controller = new AbortController(); setRows(null); setError('');

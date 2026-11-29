@@ -1,5 +1,7 @@
 # AlineaApp
 
+Alcance vigente PWA V1: [contrato](docs/contracts/PWA-V1.md). Instalación con identidad oficial, caché exclusivamente estática pública versionada, soporte de áreas seguras y teclado e instalación en Ajustes. Conservar autenticación y finanzas. Sin operaciones offline, push ni despliegues. Esta autorización posterior permite manifest y Service Worker sin ampliar los demás alcances.
+
 Alcance vigente AUTH V2.2: [contrato](docs/contracts/AUTH-V2.2.md) y [política](docs/AUTH-V2.2.md). Passkeys nativas de Identity 10, OTP de correo conservado, verificación reciente para credenciales, RP ID/orígenes explícitos y UI V2. Sin cambios financieros ni migraciones habituales. La duración de sesión sigue en 30 minutos; la ampliación solo está propuesta. Esta autorización prevalece sobre las congelaciones históricas de autenticación.
 
 Lee el contrato de la fase activa en `docs/contracts/` y las decisiones antes de modificar. Inspecciona entorno y cambios existentes; aplica el mínimo cambio correcto. No hacer commits, pushes, despliegues ni cambios en Cloudflare o Raspberry Pi sin autorización explícita.

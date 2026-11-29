@@ -1,8 +1,9 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { pwaBuild } from './pwa-build.ts';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), pwaBuild()],
   server: {
     proxy: {
       '/api/auth/passkeys': { target: process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:5080', changeOrigin: false },

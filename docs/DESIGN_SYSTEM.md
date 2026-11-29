@@ -29,7 +29,9 @@ Acceso: fondo #F5FAFF con arcos azul pálido, superficie blanca y borde #D9E4F0;
 
 OTP y cierre de registro reutilizan la tarjeta, con ilustraciones vectoriales decorativas de correo y confirmación. Una sola entrada numérica admite pegado y autocompletado `one-time-code`. Teléfono como identificador, correo resuelto en servidor, destino enmascarado únicamente tras verificación y sin promesas de entrega para números no elegibles. Los avisos de buzón local aparecen solo cuando el servidor informa ese modo.
 
-Evidencia visual y recorrido aislado: `docs/evidence/auth-visual/`, 390×844, 320×740 y 1440×900. El logo oficial, las ilustraciones SVG y el azul accesible son diferencias deliberadas frente al raster de referencia. No incorporar estos mockups como fondos ni añadir PWA.
+Evidencia visual y recorrido aislado: `docs/evidence/auth-visual/`, 390×844, 320×740 y 1440×900. El logo oficial, las ilustraciones SVG y el azul accesible son diferencias deliberadas frente al raster de referencia. No incorporar estos mockups como fondos.
+
+PWA V1, autorizada posteriormente: iconos oficiales derivados sin redibujar, instrucciones discretas en Ajustes y colores existentes. Usar áreas seguras iOS y `visualViewport` para conservar el formulario de gasto desplazable con teclado. Aviso de conexión en el flujo sin superponer controles; actualizaciones diferidas al salir del formulario. No cambiar la composición aprobada ni ofrecer transacciones offline. Evidencia: `docs/evidence/pwa-v1/`.
 
 AUTH V2.2: acceso minimalista con «Bienvenido de nuevo», Passkey principal y «Usar código por correo» alternativo. Activación opcional tras OTP y gestión propia en Seguridad dentro de Ajustes. Sin botones biométricos simulados ni promesa de Face ID exclusivo. Mantener los tokens y componentes aprobados.
 
