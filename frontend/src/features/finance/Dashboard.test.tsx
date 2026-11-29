@@ -17,12 +17,12 @@ describe('inicio financiero real', () => {
     expect(await screen.findByTestId('dashboard-balance')).toHaveTextContent('$525.00');
     expect(screen.getByTestId('dashboard-estimate')).toHaveTextContent('$505.00');
     expect(screen.getByTestId('dashboard-income')).toHaveTextContent('$50.00'); expect(screen.getByTestId('dashboard-expense')).toHaveTextContent('$25.00');
-    expect(screen.getByText('No hay movimientos registrados.')).toBeInTheDocument();
+    expect(screen.getByText(/Todavía no hay movimientos/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Registrar gasto' })); expect(navigate).toHaveBeenCalledWith('movements', true);
     fireEvent.click(screen.getByRole('button', { name: 'Crear una cuenta' })); expect(navigate).toHaveBeenCalledWith('catalogs');
   });
   it('consulta el período en el servidor y conserva recientes sin ese filtro', async () => {
-    render(<Dashboard onSessionExpired={vi.fn()} navigate={vi.fn()} />); await screen.findByTestId('dashboard-balance');
+    render(<Dashboard summary onSessionExpired={vi.fn()} navigate={vi.fn()} />); await screen.findByTestId('dashboard-balance');
     fireEvent.change(screen.getByLabelText('Desde'), { target: { value: '2026-01-01' } });
     fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-01-31' } });
     fireEvent.click(screen.getByRole('button', { name: 'Consultar período' }));
@@ -31,10 +31,10 @@ describe('inicio financiero real', () => {
     expect(api).toHaveBeenCalledWith('commitments/pending?from=2026-01-01&to=2026-01-31', 'GET', undefined, expect.any(AbortSignal));
   });
   it('no muestra ceros ni datos anteriores ante fallos o contratos inválidos y permite recuperar', async () => {
-    render(<Dashboard onSessionExpired={vi.fn()} navigate={vi.fn()} />); await screen.findByTestId('dashboard-balance');
+    render(<Dashboard summary onSessionExpired={vi.fn()} navigate={vi.fn()} />); await screen.findByTestId('dashboard-balance');
     api.mockResolvedValue({}); fireEvent.click(screen.getByRole('button', { name: 'Actualizar' }));
     await screen.findByRole('alert'); expect(screen.queryByTestId('dashboard-balance')).not.toBeInTheDocument();
-    expect(screen.queryByText('No hay movimientos registrados.')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Todavía no hay movimientos/)).not.toBeInTheDocument();
     api.mockImplementation(async path => respond(path)); fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByTestId('dashboard-balance')).toHaveTextContent('$525.00');
   });
@@ -54,10 +54,12 @@ describe('inicio financiero real', () => {
     render(<CatalogApp onSessionExpired={vi.fn()} />); await screen.findByTestId('dashboard-balance');
     expect(screen.getByRole('button', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
     fireEvent.click(screen.getByRole('button', { name: 'Registrar gasto' }));
-    expect(await screen.findByRole('form', { name: 'Registrar movimiento' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Tipo de movimiento')).toHaveValue('expense');
+    expect(await screen.findByRole('form', { name: 'Nuevo movimiento rápido' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Gasto' })).toHaveAttribute('aria-pressed', 'true');
     expect(api.mock.calls.every(call => call[1] === 'GET')).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Cuentas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar registro' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ajustes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bancos, cuentas y categorías' }));
     expect(await screen.findByRole('heading', { name: 'Cuentas' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Bancos' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Inicio' }));

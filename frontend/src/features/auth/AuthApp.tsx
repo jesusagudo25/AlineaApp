@@ -87,11 +87,9 @@ export function AuthApp() {
   }
   function reset() { setStage('phone'); setCode(''); proof.current = ''; setError(''); setNotice(''); }
 
-  if (stage === 'session' && user) return <main>
-    <header className="session-header"><div><span className="section-kicker">ALINEAAPP</span><h2>Tu perfil</h2><p>{user.name || 'Sesión iniciada'} · <span>{user.phone}</span></p></div>
-      <button className="secondary-button" disabled={busy} onClick={() => void act(async () => { await authApi('/logout', {}); setUser(null); reset(); })}>Cerrar sesión</button></header>
+  if (stage === 'session' && user) return <main className="ui-v2">
     {error && <p className="field-error" role="alert">{error}</p>}
-    <CatalogApp onSessionExpired={() => { setUser(null); reset(); setError('Tu sesión ha vencido. Inicia sesión de nuevo.'); }} />
+    <CatalogApp profile={<header className="session-header"><div><h2>Tu perfil</h2><p>{user.name || 'Sesión iniciada'} · <span>•••• {user.phone.slice(-4)}</span></p></div><button className="secondary-button" disabled={busy} onClick={() => void act(async () => { await authApi('/logout', {}); setUser(null); reset(); })}>Cerrar sesión</button></header>} onSessionExpired={() => { setUser(null); reset(); setError('Tu sesión ha vencido. Inicia sesión de nuevo.'); }} />
   </main>;
   return <main>
     <section className="access-layout" aria-labelledby="auth-title">

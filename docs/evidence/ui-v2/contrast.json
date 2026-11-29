@@ -1,0 +1,53 @@
+{
+  "method": "WCAG relative sRGB luminance; colors used in rendered UI V2",
+  "checks": [
+    {
+      "foreground": "#1C252E",
+      "background": "#F8FAFC",
+      "ratio": 14.83,
+      "minimum": 4.5
+    },
+    {
+      "foreground": "#637381",
+      "background": "#F8FAFC",
+      "ratio": 4.67,
+      "minimum": 4.5
+    },
+    {
+      "foreground": "#0351AB",
+      "background": "#E8F4FD",
+      "ratio": 6.79,
+      "minimum": 4.5
+    },
+    {
+      "foreground": "#FFFFFF",
+      "background": "#0673CC",
+      "ratio": 4.85,
+      "minimum": 4.5
+    },
+    {
+      "foreground": "#B42318",
+      "background": "#FFFFFF",
+      "ratio": 6.57,
+      "minimum": 4.5
+    },
+    {
+      "foreground": "#147D45",
+      "background": "#FFFFFF",
+      "ratio": 5.19,
+      "minimum": 4.5
+    },
+    {
+      "foreground": "#7C8996",
+      "background": "#FFFFFF",
+      "ratio": 3.57,
+      "minimum": 3
+    },
+    {
+      "foreground": "#0351AB",
+      "background": "#FFFFFF",
+      "ratio": 7.58,
+      "minimum": 4.5
+    }
+  ]
+}

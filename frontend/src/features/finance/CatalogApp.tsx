@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AuthError } from '../auth/api';
 import { accounts, banks, categories, catalogRequest, money, type Account, type Bank, type Catalog, type Category } from './api';
 import './catalog.css';
@@ -6,14 +6,17 @@ import { TransactionsApp } from './TransactionsApp';
 import { PlanningApp } from './PlanningApp';
 import { Dashboard, type Destination } from './Dashboard';
 import './experience.css';
+import './ui-v2.css';
+import { QuickMovement } from './QuickMovement';
+import { UiIcon } from './UiIcon';
 
 type Form = { id: string | null; version?: string; name: string; kind: string; bankId: string; openingBalance: string; openingDate: string; isActive: boolean; confirm: boolean; locked: boolean };
 const titles: Record<Catalog, string> = { banks: 'Bancos', accounts: 'Cuentas', categories: 'Categorías' };
 const singular: Record<Catalog, string> = { banks: 'banco', accounts: 'cuenta', categories: 'categoría' };
 function emptyForm(tab: Catalog): Form { return { id: null, name: '', kind: tab === 'accounts' ? 'cash' : 'expense', bankId: '', openingBalance: '', openingDate: '', isActive: true, confirm: false, locked: false }; }
 
-export function CatalogContent({ onSessionExpired }: { onSessionExpired: () => void }) {
-  const [tab, setTab] = useState<Catalog>('accounts');
+export function CatalogContent({ onSessionExpired, initialTab = 'accounts' }: { onSessionExpired: () => void; initialTab?: Catalog }) {
+  const [tab, setTab] = useState<Catalog>(initialTab);
   const [bankRows, setBanks] = useState<Bank[]>([]);
   const [accountRows, setAccounts] = useState<Account[]>([]);
   const [categoryRows, setCategories] = useState<Category[]>([]);
@@ -122,18 +125,26 @@ export function CatalogContent({ onSessionExpired }: { onSessionExpired: () => v
   </section>;
 }
 
-export function CatalogApp({ onSessionExpired }: { onSessionExpired: () => void }) {
+export function CatalogApp({ onSessionExpired, profile }: { onSessionExpired: () => void; profile?: ReactNode }) {
+  const [catalogTab, setCatalogTab] = useState<Catalog>('accounts');
   const [section, setSection] = useState<Destination>('home');
   const [quickExpense, setQuickExpense] = useState(false), [visit, setVisit] = useState(0);
   const content = useRef<HTMLDivElement>(null);
-  const labels = { home: 'Inicio', movements: 'Movimientos', catalogs: 'Cuentas', cards: 'Tarjetas', commitments: 'Compromisos' } as const;
-  const symbols = { home: 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z', movements: 'M4 7h16M16 3l4 4-4 4M20 17H4m4-4-4 4 4 4', catalogs: 'M3 6h18v15H3Zm0 4h18m-6 5h3', cards: 'M3 5h18v14H3Zm0 5h18m-14 5h4', commitments: 'M4 5h16v16H4Zm0 5h16M8 2v6m8-6v6' };
-  function navigate(destination: Destination, quick = false) { setQuickExpense(quick); setSection(destination); setVisit(value => value + 1); }
+  const [notice, setNotice] = useState('');
+  const labels = { home: 'Inicio', movements: 'Actividad', summary: 'Resumen', settings: 'Ajustes' } as const;
+  const icons = { home: 'home', movements: 'activity', summary: 'summary', settings: 'settings' } as const;
+  const active = section === 'catalogs' || section === 'cards' ? 'settings' : section === 'commitments' ? 'summary' : section;
+  function navigate(destination: Destination, quick = false) { setNotice(''); if (destination === 'catalogs') setCatalogTab('accounts'); setQuickExpense(quick); setSection(quick ? 'home' : destination); setVisit(value => value + 1); }
   useEffect(() => { if (visit) { content.current?.focus(); window.scrollTo({ top: 0 }); } }, [visit]);
-  return <div className="finance-shell"><a className="skip-link" href="#finance-content">Ir al contenido financiero</a>
-    <nav className="finance-navigation" aria-label="Finanzas">{(Object.keys(labels) as Destination[]).map(key => <button key={key} aria-current={section === key ? 'page' : undefined} onClick={() => navigate(key)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={symbols[key]} /></svg><span>{labels[key]}</span></button>)}</nav>
+  return <div className={`finance-shell shell-v2 ${quickExpense ? 'quick-open' : ''}`}><a className="skip-link" href="#finance-content">Ir al contenido financiero</a>
+    {!quickExpense && <header className="v2-brand"><button className="brand-word" onClick={() => navigate('home')} aria-label="alinea. · Inicio">alinea.</button><button className="profile-button" aria-label="Tu perfil y ajustes" onClick={() => navigate('settings')}><UiIcon name="user" /></button></header>}
+    {!quickExpense && <nav className="finance-navigation" aria-label="Finanzas">{(Object.keys(labels) as (keyof typeof labels)[]).map(key => <button key={key} aria-current={active === key ? 'page' : undefined} onClick={() => navigate(key)}><UiIcon name={icons[key]} /><span>{labels[key]}</span></button>)}</nav>}
     <div id="finance-content" className="finance-content" ref={content} tabIndex={-1} key={`${section}-${visit}`}>
-      {section === 'home' ? <Dashboard onSessionExpired={onSessionExpired} navigate={navigate} /> : section === 'catalogs' ? <CatalogContent onSessionExpired={onSessionExpired} /> : section === 'movements' ? <TransactionsApp initialExpense={quickExpense} onSessionExpired={onSessionExpired} /> : <PlanningApp mode={section} onSessionExpired={onSessionExpired} />}
+      {notice && <p className="v2-success" role="status">{notice}</p>}
+      {quickExpense ? <QuickMovement onClose={() => navigate('home')} onSetup={catalog => { navigate('catalogs'); setCatalogTab(catalog); }} onSaved={kind => { setQuickExpense(false); setSection('home'); setVisit(v => v + 1); setNotice(`${kind === 'expense' ? 'Gasto' : 'Ingreso'} guardado.`); }} onSessionExpired={onSessionExpired} />
+        : section === 'home' || section === 'summary' ? <Dashboard summary={section === 'summary'} onSessionExpired={onSessionExpired} navigate={navigate} />
+        : section === 'settings' ? <section className="v2-settings"><h1>Ajustes</h1>{profile}<div className="settings-links">{(['catalogs', 'cards', 'commitments'] as const).map(key => <button className="secondary-button" key={key} onClick={() => navigate(key)}>{key === 'catalogs' ? 'Bancos, cuentas y categorías' : key === 'cards' ? 'Tarjetas' : 'Compromisos'}</button>)}</div></section>
+        : section === 'catalogs' ? <CatalogContent initialTab={catalogTab} onSessionExpired={onSessionExpired} /> : section === 'movements' ? <TransactionsApp onSessionExpired={onSessionExpired} /> : <PlanningApp mode={section} onSessionExpired={onSessionExpired} />}
     </div>
   </div>;
 }

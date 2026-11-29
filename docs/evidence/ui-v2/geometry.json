@@ -1,0 +1,85 @@
+{
+  "isolated": true,
+  "measurements": [
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "cta": {
+        "x": 20,
+        "y": 461.53125,
+        "width": 350,
+        "height": 56
+      },
+      "save": {
+        "x": 20,
+        "y": 772,
+        "width": 350,
+        "height": 56
+      },
+      "tokens": {
+        "background": "rgb(6, 115, 204)",
+        "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "radius": "16px"
+      },
+      "categoryColumns": 3
+    },
+    {
+      "name": "compact",
+      "viewport": {
+        "width": 320,
+        "height": 740
+      },
+      "cta": {
+        "x": 16,
+        "y": 464.09375,
+        "width": 288,
+        "height": 56
+      },
+      "save": {
+        "x": 16,
+        "y": 668,
+        "width": 288,
+        "height": 56
+      },
+      "tokens": {
+        "background": "rgb(6, 115, 204)",
+        "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "radius": "16px"
+      },
+      "categoryColumns": 3
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "cta": {
+        "x": 900,
+        "y": 206.890625,
+        "width": 500,
+        "height": 56
+      },
+      "save": {
+        "x": 469,
+        "y": 826,
+        "width": 502,
+        "height": 56
+      },
+      "tokens": {
+        "background": "rgb(6, 115, 204)",
+        "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "radius": "16px"
+      },
+      "categoryColumns": 3
+    }
+  ],
+  "savedExpense": "4.50",
+  "beforeBalance": "1422.70",
+  "afterBalance": "1418.20",
+  "uniqueSavedMovement": true,
+  "pageErrors": []
+}

@@ -1,34 +1,19 @@
 ---
 name: frontend-design
-description: Diseñar y revisar pantallas de AlineaApp, su app shell móvil, formularios y estados visuales; producir evidencia responsive antes de aprobar una dirección de interfaz.
+description: Diseñar y revisar pantallas reales de AlineaApp con UI V2; producir evidencia visual responsive antes de extender el diseño.
 ---
 
-Lee el contrato de la fase solicitada. Para dirección visual usa [Fase 00B](../../../docs/contracts/FASE-00B-DIRECCION-VISUAL.md) y los [tokens y patrones](../../../docs/DESIGN_SYSTEM.md). No leer ni implementar una fase futura para completar un prototipo.
+La dirección vigente es [UI V2](../../../docs/design/ALINEA-UI-V2.md), que sustituye la propuesta verde de 00B. Lee ese contrato y [DESIGN_SYSTEM](../../../docs/DESIGN_SYSTEM.md). Abre con capacidad visual sus cuatro PNG en docs/design/references/ antes de escribir CSS; no basta enumerarlos. Si hay conflicto, prevalece el contrato.
 
-## Diseñar una herramienta financiera
+- Primera entrega: Inicio y Nuevo gasto funcionales sobre el frontend existente. No crear prototipos ni rediseñar los demás módulos. Conservar sus operaciones accesibles.
+- Usar azules y neutros UI V2, Plus Jakarta Sans local con licencia, SVG duotono accesible, tarjetas de 16px y controles de 12px. Respetar jerarquía, espacio y alineación de las referencias, sin marco, barra del sistema, campana ficticia ni gráficos decorativos.
+- Dinero como cadenas decimales del servidor; no calcular saldos en JavaScript. Carga, vacío y error diferenciados, sin importes ficticios ni obsoletos.
+- Conservar autenticación, CSRF, idempotencia, endpoints y reglas financieras. Confirmar guardado solo con éxito real y refrescar saldo y actividad.
+- Objetivo móvil: abrir, importe, categoría y guardar cuando el medio sea inequívoco; de lo contrario solicitarlo. Categorías y medios reales, fecha America/Panama y teclado decimal. No crear datos automáticamente.
+- Navegación única Inicio / Actividad / Resumen / Ajustes; inferior móvil, lateral escritorio. Foco visible, labels persistentes y errores con texto, sin teléfono completo en header.
+- Capturar viewport 390x844, 320x740 y 1440x900 en docs/evidence/ui-v2/. Registrar gasto visible sin scroll inicial, controles principales 48–56px y sin overflow ni campos tapados por teclado/nav.
+- Comparar lado a lado con referencias e inspeccionar las imágenes. Medir geometría, tokens y contraste AA (texto 4.5:1, foco/componentes 3:1). Corregir diferencias concretas y recapturar una vez; no inventar puntuación estética.
+- Verificar gasto real en una base aislada con autenticación OTP local, cambio de saldo/actividad, vacío y error. Build/typecheck y checks específicos; no suites generales.
+- Entregar capturas, resultado y discrepancias breves. La revisión del propietario decide aprobación estética, no los tests. Detenerse antes de extender a otras pantallas.
 
-Determina qué tarea resuelve la pantalla, qué información tiene autoridad y qué acciones existen realmente. Propón jerarquía y estados antes de decorar. La pantalla inicial debe permitir entender saldo, actividad y próximos compromisos sin una sección hero ni texto promocional.
-
-La dirección propuesta es cálida y contemporánea: petróleo, verde suave, superficies claras, tipografía sans serif y números tabulares. Los valores concretos viven en DESIGN_SYSTEM; no declarar definitiva una paleta no aprobada. La identidad nace de proporciones, alineación, navegación y estados consistentes, no de copiar un dashboard de tarjetas.
-
-- Usa superficies agrupadas cuando tengan una función: saldo, listado, formulario. Evita repetir tarjetas vacías, gradientes, sombras pesadas, gráficos ornamentales y métricas inventadas.
-- En móvil prioriza lectura y una acción principal. Navegación inferior con etiquetas; en escritorio puede convertirse en lateral sin duplicar controles accesibles.
-- En formularios usa labels persistentes, ayudas próximas, errores asociados y teclado apropiado. El placeholder no reemplaza al label. No transmitir error o éxito solo por color.
-
-## Veracidad del prototipo
-
-- Identifica de forma visible las vistas de diseño y los datos de demostración, si el contrato los permite. Prefiere guiones y estados vacíos a inventar importes, nombres, cuentas o actividad.
-- La navegación entre vistas del prototipo puede funcionar. Las acciones de negocio inexistentes deben estar deshabilitadas con explicación próxima; nunca confirmar un guardado o autenticación que no ocurrió.
-- El acceso/OTP de Fase 00B es únicamente visual: sin SMS, endpoints de identidad, sesión, almacenamiento de teléfono/código ni transición a usuario autenticado.
-- Mantén verificaciones técnicas fuera de la jerarquía de producto; usa un panel de desarrollo cuando corresponda. No alterar backend, persistencia o infraestructura para conseguir una captura.
-
-## Revisar el resultado renderizado
-
-- [ ] Comprobar 320px, un teléfono actual y escritorio: sin scroll horizontal, texto cortado, targets menores de 44px o navegación tapando contenido.
-- [ ] Recorrer por teclado, probar focus visible, errores, disabled, carga, vacío y recuperación donde apliquen. El foco no debe quedar en un elemento desmontado al cambiar de vista.
-- [ ] Medir contraste de texto normal >= 4.5:1 y componentes/foco >= 3:1; no asumir que verde suave equivale a legible.
-- [ ] Ejecutar build/typecheck, tests pertinentes y E2E; distinguir respuestas controladas de consultas al stack real.
-- [ ] Capturar los mismos estados en móvil y escritorio, inspeccionar las imágenes y corregir problemas observados. Un build correcto o un validador de SKILL.md no aprueban el diseño.
-- [ ] Documentar decisiones, comandos, evidencias y límites. Pedir aprobación visual explícita antes de propagar esta dirección a otros módulos o avanzar de fase.
-
-No añadir dependencias de UI ni recursos remotos sin necesidad concreta. Mantener las propuestas de componentes dentro del prototipo hasta su aprobación.
+No cambiar backend, migraciones, Docker, infraestructura o datos habituales. No añadir recursos remotos en runtime ni dependencias UI sin necesidad. Conservar evidencia histórica de 00B como rechazada, sin usarla de dirección vigente. Sin commits, pushes o despliegues.
