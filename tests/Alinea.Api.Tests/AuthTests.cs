@@ -30,6 +30,8 @@ public sealed class AuthFactory : WebApplicationFactory<Program>
     public string Key { get; init; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     public string EnvironmentName { get; init; } = "Testing";
     public string Provider { get; init; } = "DevelopmentMailbox";
+    public string Channel { get; init; } = "Sms";
+    public HttpMessageHandler? EmailTransport { get; init; }
     public bool Insecure { get; init; }
     public bool FailDelivery { get; init; }
     public string? KeyDirectory { get; init; }
@@ -41,6 +43,12 @@ public sealed class AuthFactory : WebApplicationFactory<Program>
         {
             ["Database:ConnectionString"] = System.Environment.GetEnvironmentVariable("ALINEA_TEST_CONNECTION") ?? throw new InvalidOperationException("PostgreSQL de pruebas requerido."),
             ["Database:ApplyMigrationsOnStartup"] = "true", ["Auth:OtpKey"] = Key,
+            ["Auth:OtpChannel"] = Channel,
+            ["Email:Provider"] = Channel != "Email" ? "Disabled" : EmailTransport is null ? "DevelopmentMailbox" : "Brevo",
+            ["Email:DevelopmentInboxKey"] = InboxKey,
+            ["Email:SendingEnabled"] = (EmailTransport is not null).ToString(),
+            ["Email:ApiKey"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)),
+            ["Email:SenderEmail"] = "access@example.invalid",
             ["Sms:Provider"] = Provider, ["Sms:DevelopmentInboxKey"] = InboxKey,
             ["Auth:AllowInsecureLocalHttp"] = Insecure.ToString(),
             ["Sms:Brevo:SendingEnabled"] = (BrevoTransport is not null).ToString(),
@@ -53,6 +61,7 @@ public sealed class AuthFactory : WebApplicationFactory<Program>
             if (KeyDirectory is not null) services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(KeyDirectory));
             if (FailDelivery) services.AddSingleton<ISmsSender, UnavailableSms>();
             if (BrevoTransport is not null) services.AddHttpClient(BrevoSmsSender.ClientName).ConfigurePrimaryHttpMessageHandler(() => BrevoTransport);
+            if (EmailTransport is not null) services.AddHttpClient(BrevoEmailSender.ClientName).ConfigurePrimaryHttpMessageHandler(() => EmailTransport);
         });
     }
     public HttpClient Browser() => CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });

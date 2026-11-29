@@ -18,7 +18,7 @@ if (args.Contains("--probe"))
     return;
 }
 
-string[] localCommands = ["--migrate", "--allow-phone", "--revoke-phone", "--disable-user", "--enable-user"];
+string[] localCommands = ["--migrate", "--allow-phone", "--revoke-phone", "--disable-user", "--enable-user", "--associate-email", "--unlink-email"];
 var builder = WebApplication.CreateBuilder(args.Where(x => !localCommands.Contains(x)).ToArray());
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 16 * 1024);
 builder.Logging.ClearProviders();
@@ -65,13 +65,24 @@ if (databaseOptions.ApplyMigrationsOnStartup || args.Contains("--migrate"))
     }
 }
 if (args.Contains("--migrate")) return;
-var adminCommand = args.SingleOrDefault(x => x is "--allow-phone" or "--revoke-phone" or "--disable-user" or "--enable-user");
+var adminCommand = args.SingleOrDefault(x => localCommands.Contains(x));
 if (adminCommand is not null)
 {
     using var scope = app.Services.CreateScope();
     var phone = AuthCrypto.NormalizePhone(Environment.GetEnvironmentVariable("ALINEA_ADMIN_PHONE"));
     if (phone is null) { Environment.ExitCode = 1; app.Logger.LogError("Administrative phone input is missing or invalid; input suppressed"); return; }
-    await scope.ServiceProvider.GetRequiredService<AuthAdministration>().ApplyAsync(adminCommand, phone, CancellationToken.None);
+    try
+    {
+        var administration = scope.ServiceProvider.GetRequiredService<AuthAdministration>();
+        if (adminCommand is "--associate-email" or "--unlink-email")
+        {
+            var email = adminCommand == "--unlink-email" ? null : Environment.GetEnvironmentVariable("ALINEA_ADMIN_EMAIL");
+            if (adminCommand == "--associate-email" && string.IsNullOrWhiteSpace(email)) throw new InvalidOperationException();
+            await administration.AssociateEmailAsync(phone, email, CancellationToken.None);
+        }
+        else await administration.ApplyAsync(adminCommand, phone, CancellationToken.None);
+    }
+    catch (InvalidOperationException) { Environment.ExitCode = 1; app.Logger.LogError("Administrative operation rejected; inputs suppressed"); return; }
     app.Logger.LogInformation("Authentication administrative operation completed; subject suppressed");
     return;
 }

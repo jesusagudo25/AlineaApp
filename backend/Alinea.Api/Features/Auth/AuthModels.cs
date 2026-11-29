@@ -10,6 +10,8 @@ public sealed class AppUser : IdentityUser
 
 public sealed class AllowedPhone
 {
+    public string? AuthorizedEmail { get; set; }
+    public Guid? EmailRevision { get; set; }
     public required string Phone { get; set; }
     public bool Enabled { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
@@ -18,6 +20,8 @@ public sealed class AllowedPhone
 
 public sealed class OtpChallenge
 {
+    public string Channel { get; set; } = "Sms";
+    public Guid? EmailRevision { get; set; }
     public Guid Id { get; set; }
     public string? Phone { get; set; }
     public required string PhoneHash { get; set; }

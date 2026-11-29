@@ -1,0 +1,7 @@
+{
+  "isolated": true,
+  "existingUserPreserved": true,
+  "existingSessionPreserved": true,
+  "allowedPhonePreserved": true,
+  "migrations": 6
+}

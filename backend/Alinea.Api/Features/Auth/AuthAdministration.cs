@@ -6,6 +6,33 @@ namespace Alinea.Api.Features.Auth;
 // CLI local: nunca se publica una ruta administrativa ni se registra el teléfono.
 public sealed class AuthAdministration(AlineaDbContext db, AuthCrypto crypto, TimeProvider clock)
 {
+    public async Task AssociateEmailAsync(string phone, string? email, CancellationToken ct)
+    {
+        var normalized = email is null ? null : EmailOptions.Normalize(email);
+        if (email is not null && normalized is null) throw new InvalidOperationException("Invalid administrative email; input suppressed.");
+        await using var tx = await AuthService.LockAsync(db, ct);
+        var allowed = await db.AllowedPhones.SingleOrDefaultAsync(x => x.Phone == phone && x.Enabled, ct)
+            ?? throw new InvalidOperationException("An enabled allowed phone is required; input suppressed.");
+        if (normalized is not null && await db.AllowedPhones.AnyAsync(x => x.Phone != phone && x.AuthorizedEmail == normalized, ct))
+            throw new InvalidOperationException("Administrative email association conflicts; input suppressed.");
+        if (allowed.AuthorizedEmail == normalized) { await tx.CommitAsync(ct); return; }
+        var now = clock.GetUtcNow();
+        allowed.AuthorizedEmail = normalized;
+        allowed.EmailRevision = normalized is null ? null : Guid.NewGuid();
+        allowed.UpdatedAt = now;
+        var subject = crypto.Hash("phone", phone);
+        await db.OtpChallenges.Where(x => x.PhoneHash == subject).ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAt, now).SetProperty(x => x.GrantConsumedAt, now), ct);
+        var user = await db.Users.SingleOrDefaultAsync(x => x.PhoneNumber == phone, ct);
+        if (user is not null)
+        {
+            user.Email = normalized; user.NormalizedEmail = normalized?.ToUpperInvariant(); user.EmailConfirmed = false;
+            user.SecurityStamp = Guid.NewGuid().ToString();
+            await db.AuthSessions.Where(x => x.UserId == user.Id && x.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAt, now), ct);
+        }
+        db.AuthAudits.Add(new() { At = now, Event = normalized is null ? "email.unlinked" : "email.associated", SubjectHash = subject });
+        await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
+    }
+
     public async Task ApplyAsync(string command, string phone, CancellationToken ct)
     {
         if (command is not ("--allow-phone" or "--revoke-phone" or "--disable-user" or "--enable-user"))

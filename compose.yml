@@ -26,6 +26,13 @@ services:
       Auth__OtpKey: ${OTP_KEY:?Ejecuta infra/init-auth-env.ps1}
       Auth__AllowInsecureLocalHttp: ${AUTH_LOCAL_HTTP:-true}
       Auth__DataProtectionPath: /app/keys
+      Auth__OtpChannel: ${AUTH_OTP_CHANNEL:-Email}
+      Email__Provider: ${EMAIL_PROVIDER:-Disabled}
+      Email__DevelopmentInboxKey: ${DEV_EMAIL_INBOX_KEY:-}
+      Email__SendingEnabled: ${BREVO_EMAIL_SENDING_ENABLED:-false}
+      Email__ApiKey: ${BREVO_EMAIL_API_KEY:-}
+      Email__SenderEmail: ${BREVO_EMAIL_SENDER:-}
+      Email__SenderName: ${BREVO_EMAIL_SENDER_NAME:-alinea.}
       Sms__Provider: ${SMS_PROVIDER:-Disabled}
       Sms__DevelopmentInboxKey: ${DEV_SMS_INBOX_KEY:-}
       Sms__Brevo__ApiKey: ${BREVO_API_KEY:-}

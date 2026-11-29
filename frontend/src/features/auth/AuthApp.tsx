@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { UiIcon as Icon } from '../finance/UiIcon';
 import { authApi, AuthError, isRecord } from './api';
 import { CatalogApp } from '../finance/CatalogApp';
+import './auth.css';
 
 type Profile = { id: string; phone: string; name: string | null; email: string | null };
 function profile(value: unknown): Profile {
@@ -16,11 +17,12 @@ export function AuthApp() {
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [challenge, setChallenge] = useState('');
+  const [maskedDestination, setMaskedDestination] = useState('');
   const proof = useRef('');
   const [user, setUser] = useState<Profile | null>(null);
   const [delivery, setDelivery] = useState('');
+  const emailDelivery = delivery === 'email' || delivery === 'local-email';
   const [until, setUntil] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -59,17 +61,18 @@ export function AuthApp() {
     try { await action(); } catch (cause) { setError(message(cause)); } finally { setBusy(false); }
   }
   async function request() {
+    setMaskedDestination('');
     const international = /^\d{8}$/.test(phone.trim()) ? `+507${phone.trim()}` : phone.trim();
     const result = await authApi('/otp/request', { phone: international, purpose });
     if (!isRecord(result) || typeof result.challengeId !== 'string' || typeof result.retryAfterSeconds !== 'number') throw new Error('Respuesta de código no válida.');
     setChallenge(result.challengeId); setSeconds(result.retryAfterSeconds); setUntil(Date.now() + result.retryAfterSeconds * 1000); setCode(''); proof.current = ''; setStage('code');
-    setNotice('Si el número es elegible, recibirás un código.');
+    setNotice(emailDelivery ? '' : 'Si el número es elegible, recibirás un código.');
   }
   async function finish(token: string) {
     await authApi(purpose === 'register' ? '/register' : '/login', {
-      verificationToken: token, ...(purpose === 'register' ? { name: name.trim() || null, email: email.trim() || null } : {}),
+      verificationToken: token, ...(purpose === 'register' ? { name: name.trim() || null } : {}),
     });
-    proof.current = ''; setCode(''); setPhone(''); setName(''); setEmail('');
+    proof.current = ''; setCode(''); setPhone(''); setName('');
     setUser(profile(await authApi('/session'))); setStage('session');
   }
   async function submit(event: FormEvent) {
@@ -79,6 +82,7 @@ export function AuthApp() {
       else if (stage === 'code') {
         const result = await authApi('/otp/verify', { challengeId: challenge, code });
         if (!isRecord(result) || typeof result.verificationToken !== 'string') throw new Error('Respuesta de verificación no válida.');
+        setMaskedDestination(typeof result.maskedDestination === 'string' ? result.maskedDestination : '');
         setCode('');
         if (purpose === 'register') { proof.current = result.verificationToken; setStage('profile'); }
         else await finish(result.verificationToken);
@@ -96,7 +100,8 @@ export function AuthApp() {
       <div className="access-context">
         <h1 id="auth-title">Tu dinero, más claro.</h1>
         <p>Un espacio para entender tus finanzas y seguir con tu día.</p>
-        <div className="access-principle"><Icon name="lock" /><div><strong>Un espacio privado</strong><p>Verifica tu teléfono para acceder a tu perfil.</p></div></div>
+        <div className="access-principle"><Icon name="lock" /><div><strong>Un espacio privado</strong><p>{emailDelivery ? 'Entra con un código en tu correo autorizado.' : 'Verifica tu teléfono para acceder a tu perfil.'}</p></div></div>
+        {delivery === 'local-email' && <div className="preview-note"><p>Pruebas locales: no se envían correos reales.</p></div>}
         {delivery === 'local-test' && <div className="preview-note"><p>Pruebas locales: no se envían SMS reales.</p></div>}
       </div>
       <div className="access-form-panel" aria-busy={busy || stage === 'loading'}>
@@ -104,8 +109,8 @@ export function AuthApp() {
           <button disabled={busy} aria-pressed={purpose === 'login'} onClick={() => setPurpose('login')}>Iniciar sesión</button>
           <button disabled={busy} aria-pressed={purpose === 'register'} onClick={() => setPurpose('register')}>Registrarme</button>
         </div>}
-        <h2 ref={heading} tabIndex={-1}>{stage === 'loading' ? 'Comprobando sesión…' : stage === 'session' ? 'Tu perfil' : stage === 'code' ? 'Verificar tu teléfono' : stage === 'profile' ? 'Completar registro' : purpose === 'register' ? 'Crear acceso' : 'Entrar a AlineaApp'}</h2>
-        {stage !== 'loading' && stage !== 'session' && <p className="form-intro">{stage === 'phone' ? 'Verifica tu teléfono con un código de un solo uso.' : stage === 'code' ? 'Introduce el código para continuar.' : 'Tu teléfono está verificado. Completa los datos opcionales.'}</p>}
+        <h2 ref={heading} tabIndex={-1}>{stage === 'loading' ? 'Comprobando sesión…' : stage === 'session' ? 'Tu perfil' : stage === 'code' ? emailDelivery ? 'Revisa tu correo' : 'Verificar tu teléfono' : stage === 'profile' ? 'Completar registro' : purpose === 'register' ? 'Crear acceso' : 'Entrar a AlineaApp'}</h2>
+        {stage !== 'loading' && stage !== 'session' && <p className="form-intro">{stage === 'phone' ? emailDelivery ? 'Usa tu teléfono habitual. Enviaremos el código al correo autorizado para tu cuenta.' : 'Verifica tu teléfono con un código de un solo uso.' : stage === 'code' ? emailDelivery ? 'Si tu número tiene acceso, recibirás el código en su correo autorizado.' : 'Introduce el código para continuar.' : emailDelivery ? 'Correo verificado. ¿Cómo te llamamos?' : 'Tu teléfono está verificado. Completa los datos opcionales.'}</p>}
         {error && <p className="field-error" role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         {stage !== 'loading' && <form onSubmit={event => void submit(event)}>
@@ -113,7 +118,7 @@ export function AuthApp() {
             <label htmlFor="phone">Número de teléfono</label>
             <div className="phone-field"><input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+507 · Tu número" maxLength={40} required value={phone} onChange={event => setPhone(event.target.value)} aria-describedby="phone-hint" disabled={busy} /></div>
             <p className="field-hint" id="phone-hint">Usa tu número internacional o los 8 dígitos de Panamá.</p>
-            {delivery === 'unavailable' && <p role="status">El envío SMS no está configurado.</p>}
+            {delivery === 'unavailable' && <p role="status">El envío de códigos no está habilitado.</p>}
           </>}
           {stage === 'code' && <>
             <label htmlFor="code">Código de seis dígitos</label>
@@ -121,9 +126,9 @@ export function AuthApp() {
             <p className="field-hint" id="code-hint">El código vence en cinco minutos y solo se puede usar una vez.</p>
           </>}
           {stage === 'profile' && <>
-            <p>Los siguientes datos son opcionales.</p>
+            {maskedDestination && <p className="field-hint">Correo verificado: {maskedDestination}</p>}
+            <p>Tu nombre es opcional.</p>
             <label htmlFor="name">Nombre (opcional)</label><div className="phone-field"><input id="name" autoComplete="name" maxLength={120} value={name} onChange={event => setName(event.target.value)} disabled={busy} /></div>
-            <label htmlFor="email">Correo (opcional)</label><div className="phone-field"><input id="email" type="email" autoComplete="email" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} disabled={busy} /></div>
           </>}
           <button className="primary-button" type="submit" disabled={busy || (stage === 'phone' && delivery === 'unavailable')}>{busy ? 'Procesando…' : stage === 'phone' ? 'Solicitar código' : stage === 'code' ? 'Verificar código' : 'Completar registro'}<Icon name="arrow" /></button>
           {stage === 'code' && <button type="button" disabled={busy || seconds > 0} onClick={() => void act(request)}>{seconds > 0 ? `Reenviar en ${seconds} s` : 'Reenviar código'}</button>}

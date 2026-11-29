@@ -26,6 +26,24 @@ async function request(register = false) {
 }
 
 describe('autenticación funcional', () => {
+  it('explica el correo autorizado sin pedir otro destinatario ni acreditar el teléfono', async () => {
+    api.mockImplementation(async path => {
+      if (path === '/status') return { deliveryMode: 'local-email' };
+      if (path === '/session') throw new AuthError(401, '');
+      if (path === '/otp/request') return { challengeId: 'synthetic', retryAfterSeconds: 60 };
+      return { verificationToken: 'ephemeral-proof' };
+    });
+    render(<AuthApp />); await request(true);
+    expect(screen.getByRole('heading', { name: 'Revisa tu correo' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Código de seis dígitos')).toHaveAttribute('autocomplete', 'one-time-code');
+    expect(screen.getByText('Pruebas locales: no se envían correos reales.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Código de seis dígitos'), { target: { value: '000000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Verificar código' }));
+    await screen.findByLabelText('Nombre (opcional)');
+    expect(screen.getByText('Correo verificado. ¿Cómo te llamamos?')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Correo (opcional)')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tu teléfono está verificado/)).not.toBeInTheDocument();
+  });
   it('distingue entorno local y muestra el cooldown sin confirmar envío real', async () => {
     render(<AuthApp />); await request();
     expect(screen.getByText('Pruebas locales: no se envían SMS reales.')).toBeInTheDocument();
@@ -53,7 +71,7 @@ describe('autenticación funcional', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Completar registro' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Ajustes' }));
     await screen.findByRole('heading', { name: 'Tu perfil' });
-    expect(api).toHaveBeenCalledWith('/register', { verificationToken: 'ephemeral-proof', name: null, email: null });
+    expect(api).toHaveBeenCalledWith('/register', { verificationToken: 'ephemeral-proof', name: null });
     expect(screen.getByText(`•••• ${user.phone.slice(-4)}`)).toBeInTheDocument();
     expect(screen.queryByText(user.phone)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
@@ -75,7 +93,7 @@ describe('autenticación funcional', () => {
     api.mockImplementation(async path => { if (path === '/status') return { deliveryMode: 'unavailable' }; throw new AuthError(401, ''); });
     render(<AuthApp />);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Solicitar código' })).toBeDisabled());
-    expect(screen.getByText('El envío SMS no está configurado.')).toBeInTheDocument();
+    expect(screen.getByText('El envío de códigos no está habilitado.')).toBeInTheDocument();
   });
   it('fallos de red se muestran y el formulario permite reintentar', async () => {
     render(<AuthApp />); await request();

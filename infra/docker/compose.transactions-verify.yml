@@ -10,6 +10,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Testing
       Auth__AllowInsecureLocalHttp: 'true'
       Sms__Provider: DevelopmentMailbox
+      Auth__OtpChannel: Sms
       Sms__Brevo__SendingEnabled: 'false'
       Sms__Brevo__ApiKey: ''
     volumes: !reset []

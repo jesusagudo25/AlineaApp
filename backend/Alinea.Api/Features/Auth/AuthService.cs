@@ -13,8 +13,26 @@ public sealed record Registration(string VerificationToken, string? Name, string
 public sealed record Login(string VerificationToken);
 public sealed record VerifiedSession(AppUser User, Guid SessionId, DateTimeOffset ExpiresAt);
 
-public sealed class AuthService(AlineaDbContext db, UserManager<AppUser> users, AuthCrypto crypto, ISmsSender sms, TimeProvider clock)
+public sealed class AuthService(AlineaDbContext db, UserManager<AppUser> users, AuthCrypto crypto, ISmsSender sms, TimeProvider clock,
+    AuthOptions options, IEmailSender emailSender)
 {
+    private async Task<AllowedPhone?> EmailAssociationAsync(string? phone, CancellationToken ct) =>
+        await db.AllowedPhones.SingleOrDefaultAsync(x => x.Phone == phone && x.Enabled && x.AuthorizedEmail != null && x.EmailRevision != null, ct);
+
+    private async Task<bool> BindingValidAsync(OtpChallenge challenge, CancellationToken ct) => challenge.Channel == "Sms"
+        || (challenge.Channel == "Email" && challenge.EmailRevision is not null
+            && (await EmailAssociationAsync(challenge.Phone, ct))?.EmailRevision == challenge.EmailRevision
+            && await db.GeneralConfiguration.AnyAsync(x => x.Clave == "ACCESO_PROTEGIDO" && x.Valor == "YES", ct));
+
+    // Called only after a successful proof. Never disclose a destination on request.
+    public async Task<string?> VerifiedDestinationAsync(Guid id, CancellationToken ct)
+    {
+        var challenge = await db.OtpChallenges.FindAsync([id], ct);
+        if (challenge is not { Channel: "Email", Eligible: true, GrantHash: not null } || !await BindingValidAsync(challenge, ct)) return null;
+        var email = (await EmailAssociationAsync(challenge.Phone, ct))!.AuthorizedEmail!;
+        var at = email.LastIndexOf('@');
+        return email[..1] + "•••@" + email.Substring(at + 1, 1) + "•••";
+    }
     public static async Task<IDbContextTransaction> LockAsync(AlineaDbContext context, CancellationToken ct)
     {
         var transaction = await context.Database.BeginTransactionAsync(ct);
@@ -83,7 +101,10 @@ public sealed class AuthService(AlineaDbContext db, UserManager<AppUser> users, 
         var user = await db.Users.SingleOrDefaultAsync(x => x.PhoneNumber == phone, ct);
         var allowed = await RegistrationAllowedAsync(phone, false, ct);
         var revoked = await db.AllowedPhones.AnyAsync(x => x.Phone == phone && !x.Enabled, ct);
-        var eligible = purpose == "register" ? user is null && allowed : !revoked && user is { PhoneNumberConfirmed: true, IsDisabled: false };
+        var association = options.OtpChannel == "Email" ? await EmailAssociationAsync(phone, ct) : null;
+        var emailMode = options.OtpChannel == "Email";
+        var eligible = purpose == "register" ? user is null && allowed : !revoked && user is { IsDisabled: false };
+        if (emailMode) eligible &= association is not null && await db.GeneralConfiguration.AnyAsync(x => x.Clave == "ACCESO_PROTEGIDO" && x.Valor == "YES", ct);
         await db.OtpChallenges.Where(x => x.PhoneHash == phoneHash && x.ConsumedAt == null)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.ConsumedAt, now), ct);
         var code = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6", CultureInfo.InvariantCulture);
@@ -91,17 +112,20 @@ public sealed class AuthService(AlineaDbContext db, UserManager<AppUser> users, 
         {
             Id = id, Phone = eligible ? phone : null, PhoneHash = phoneHash, DeviceHash = deviceHash,
             Purpose = purpose, CodeHash = crypto.Hash("code", id.ToString("D") + ":" + code),
-            Eligible = eligible, CreatedAt = now, ExpiresAt = now.AddMinutes(5)
+            Eligible = eligible, CreatedAt = now, ExpiresAt = now.AddMinutes(5),
+            Channel = options.OtpChannel, EmailRevision = eligible ? association?.EmailRevision : null
         };
         db.OtpChallenges.Add(challenge);
         if (eligible)
         {
-            try { challenge.Eligible = await sms.SendAsync(phone, code, id, deviceHash, ct); }
+            try { challenge.Eligible = emailMode
+                ? await emailSender.SendAsync(association!.AuthorizedEmail!, code, id, deviceHash, ct)
+                : await sms.SendAsync(phone, code, id, deviceHash, ct); }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 challenge.Eligible = false;
             }
-            if (!challenge.Eligible) Audit("sms.unavailable", phoneHash);
+            if (!challenge.Eligible) Audit(emailMode ? "email.unavailable" : "sms.unavailable", phoneHash);
         }
         Audit("otp.request.accepted", phoneHash);
         await CommitAsync(transaction, ct);
@@ -121,7 +145,7 @@ public sealed class AuthService(AlineaDbContext db, UserManager<AppUser> users, 
         {
             challenge.Attempts++;
             var correct = AuthCrypto.Equal(challenge.CodeHash, crypto.Hash("code", id.ToString("D") + ":" + code));
-            if (challenge.Eligible && correct)
+            if (challenge.Eligible && correct && await BindingValidAsync(challenge, ct))
             {
                 token = id.ToString("D") + "." + AuthCrypto.Token();
                 challenge.ConsumedAt = now;
@@ -149,7 +173,7 @@ public sealed class AuthService(AlineaDbContext db, UserManager<AppUser> users, 
     {
         await using var transaction = await LockAsync(db, ct);
         var challenge = await GrantAsync(token, deviceHash, purpose, ct);
-        if (challenge is null) { await CommitAsync(transaction, ct); return null; }
+        if (challenge is null || !await BindingValidAsync(challenge, ct)) { await CommitAsync(transaction, ct); return null; }
         challenge.GrantConsumedAt = clock.GetUtcNow();
         var user = await db.Users.SingleOrDefaultAsync(x => x.PhoneNumber == challenge.Phone, ct);
         if (purpose == "register")
@@ -158,17 +182,24 @@ public sealed class AuthService(AlineaDbContext db, UserManager<AppUser> users, 
             {
                 Audit("registration.rejected", challenge.PhoneHash); await CommitAsync(transaction, ct); return null;
             }
-            user = new AppUser { UserName = challenge.Phone, PhoneNumber = challenge.Phone, PhoneNumberConfirmed = true, Name = name, Email = email };
+            user = new AppUser { UserName = challenge.Phone, PhoneNumber = challenge.Phone, PhoneNumberConfirmed = challenge.Channel == "Sms", Name = name, Email = challenge.Channel == "Sms" ? email : null };
             if (!(await users.CreateAsync(user)).Succeeded)
             {
                 Audit("registration.rejected", challenge.PhoneHash); await CommitAsync(transaction, ct); return null;
             }
         }
-        if (user is null || user.IsDisabled || !user.PhoneNumberConfirmed
+        if (user is null || user.IsDisabled
             || await db.AllowedPhones.AnyAsync(x => x.Phone == user.PhoneNumber && !x.Enabled, ct))
         {
             await CommitAsync(transaction, ct); return null;
         }
+        if (challenge.Channel == "Email")
+        {
+            user.Email = (await EmailAssociationAsync(challenge.Phone, ct))!.AuthorizedEmail;
+            user.EmailConfirmed = true;
+            if (!(await users.UpdateAsync(user)).Succeeded) { await CommitAsync(transaction, ct); return null; }
+        }
+        else if (challenge.Channel == "Sms") user.PhoneNumberConfirmed = true;
         var session = new AuthSession { Id = Guid.NewGuid(), UserId = user.Id, CreatedAt = clock.GetUtcNow(), ExpiresAt = clock.GetUtcNow().AddMinutes(30) };
         db.AuthSessions.Add(session);
         Audit(purpose == "register" ? "registration.completed" : "login.completed", challenge.PhoneHash);

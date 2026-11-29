@@ -1,5 +1,7 @@
 # Reglas conservadas para las próximas fases
 
+AUTH V2.1 actualiza la política de identidad: teléfono como identificador administrativo y OTP al correo autorizado por backend. Correo verificado y teléfono verificado son distintos; no inferir posesión del teléfono desde correo. Registro por correo solo con ACCESO_PROTEGIDO=YES y asociación habilitada. [Política vigente](AUTH-V2.1.md), que prevalece sobre las referencias históricas a SMS obligatorio.
+
 - `CONFIG_GENERAL`: clave única y valor persistente. `ACCESO_PROTEGIDO=YES` restringe registro a teléfonos permitidos; `NO` permite registro público. Ambos requieren autenticación. No añadir otro interruptor contradictorio.
 - `MONEDA_PREDETERMINADA=USD`, representación `$`. Dinero: `decimal` C# y `numeric(18,2)` PostgreSQL inicialmente. Nunca float/double.
 - Futuro usuario: teléfono E.164 verificado por OTP; nombre y correo opcional. Lista permitida con habilitación, revocación y auditoría. Sin teléfonos reales en seeds, código o pruebas.

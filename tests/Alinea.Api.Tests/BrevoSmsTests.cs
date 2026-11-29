@@ -247,6 +247,7 @@ public sealed class BrevoSmsGateTests
             {
                 ["Database:ConnectionString"] = "Host=127.0.0.1;Port=1;Database=unused;Username=test;Password=fictitious;Timeout=1",
                 ["Database:ApplyMigrationsOnStartup"] = "false", ["Auth:OtpKey"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)),
+                ["Auth:OtpChannel"] = "Sms",
                 ["Sms:Provider"] = "Brevo", ["Sms:Brevo:SendingEnabled"] = "false", ["Sms:Brevo:ApiKey"] = "", ["Sms:Brevo:SenderId"] = ""
             }));
             builder.ConfigureServices(services => services.AddHttpClient(BrevoSmsSender.ClientName).ConfigurePrimaryHttpMessageHandler(() => new DenyHandler(() => TransportCalls++)));

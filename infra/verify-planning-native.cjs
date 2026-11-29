@@ -79,7 +79,7 @@ function environment(database) { return { ...process.env,
   ASPNETCORE_ENVIRONMENT: 'Testing', ASPNETCORE_URLS: 'http://127.0.0.1:5084',
   Database__ConnectionString: database, Database__ApplyMigrationsOnStartup: 'true',
   Auth__AllowInsecureLocalHttp: 'true', Auth__OtpKey: config.otpKey, Auth__DataProtectionPath: path.join(privateDir, 'keys'),
-  Sms__Provider: 'DevelopmentMailbox', Sms__DevelopmentInboxKey: config.inboxKey, Sms__Brevo__SendingEnabled: 'false', Sms__Brevo__ApiKey: '',
+  Auth__OtpChannel: 'Sms', Sms__Provider: 'DevelopmentMailbox', Sms__DevelopmentInboxKey: config.inboxKey, Sms__Brevo__SendingEnabled: 'false', Sms__Brevo__ApiKey: '',
 }; }
 if (mode === 'tests') {
   const result = cp.spawnSync('dotnet', ['test', 'tests/Alinea.Api.Tests', '--no-restore', '--filter', 'FullyQualifiedName~PlanningTests|FullyQualifiedName~TransactionTests|FullyQualifiedName~FinanceTests|FullyQualifiedName~Migration_seed_restart_and_existing_values_are_preserved', '--logger', 'console;verbosity=normal'], {

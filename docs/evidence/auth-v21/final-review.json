@@ -1,0 +1,24 @@
+{
+  "localOnly": true,
+  "realEmails": 0,
+  "results": [
+    {
+      "viewport": "mobile",
+      "registration": true,
+      "wrongCodeRejected": true,
+      "emailVerified": true,
+      "phoneVerified": false,
+      "login": false,
+      "overflow": false
+    },
+    {
+      "viewport": "desktop",
+      "registration": true,
+      "wrongCodeRejected": true,
+      "emailVerified": true,
+      "phoneVerified": false,
+      "login": false,
+      "overflow": false
+    }
+  ]
+}

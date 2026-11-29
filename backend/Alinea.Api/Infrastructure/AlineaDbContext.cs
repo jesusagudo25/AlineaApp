@@ -39,6 +39,7 @@ public sealed class AlineaDbContext(DbContextOptions<AlineaDbContext> options) :
         modelBuilder.Entity<AllowedPhone>(phone =>
         {
             phone.ToTable("TELEFONOS_PERMITIDOS"); phone.HasKey(x => x.Phone); phone.Property(x => x.Phone).HasMaxLength(16);
+            phone.Property(x => x.AuthorizedEmail).HasMaxLength(254);
         });
         modelBuilder.Entity<OtpChallenge>(challenge =>
         {
@@ -47,6 +48,7 @@ public sealed class AlineaDbContext(DbContextOptions<AlineaDbContext> options) :
             challenge.Property(x => x.PhoneHash).HasMaxLength(64); challenge.Property(x => x.DeviceHash).HasMaxLength(64);
             challenge.Property(x => x.CodeHash).HasMaxLength(64); challenge.Property(x => x.GrantHash).HasMaxLength(64);
             challenge.Property(x => x.Purpose).HasMaxLength(10);
+            challenge.Property(x => x.Channel).HasMaxLength(10);
             challenge.HasIndex(x => new { x.PhoneHash, x.CreatedAt }); challenge.HasIndex(x => x.ExpiresAt);
         });
         modelBuilder.Entity<AuthSession>(session =>

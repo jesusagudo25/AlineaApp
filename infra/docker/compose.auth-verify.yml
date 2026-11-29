@@ -9,6 +9,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Testing
       Auth__AllowInsecureLocalHttp: 'true'
+      Auth__OtpChannel: Sms
       Sms__Provider: DevelopmentMailbox
     volumes: !reset []
     tmpfs: ['/app/keys:uid=1654,gid=1654,mode=0700']

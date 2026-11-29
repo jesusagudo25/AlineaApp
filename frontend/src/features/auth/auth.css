@@ -1,0 +1,13 @@
+/* Keep legacy prototype interaction colors out of the approved auth experience. */
+.ui-v2.auth-v2 .primary-button:hover:not(:disabled),
+.ui-v2.auth-v2 .primary-button:active:not(:disabled) {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+.ui-v2.auth-v2 .primary-button:disabled {
+  background: var(--neutral);
+  border-color: var(--line);
+  color: var(--muted);
+}
+/* Programmatic heading focus announces the step; controls retain visible focus. */
+.ui-v2.auth-v2 .access-form-panel h2:focus { outline: none; }

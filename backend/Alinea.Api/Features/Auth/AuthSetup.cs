@@ -30,6 +30,18 @@ public static class AuthSetup
         builder.Services.AddSingleton(services => services.GetRequiredService<IOptions<AuthOptions>>().Value);
         builder.Services.AddSingleton(services => services.GetRequiredService<IOptions<SmsOptions>>().Value);
         builder.Services.AddSingleton<AuthCrypto>();
+        builder.Services.AddOptions<EmailOptions>().BindConfiguration("Email")
+            .Validate(EmailOptions.IsValid, "Email configuration is invalid; details suppressed.")
+            .Validate<IHostEnvironment>((o, env) => o.Provider != "DevelopmentMailbox" || (IsLocal(env) && o.DevelopmentInboxKey.Length >= 64), "Development email requires local environment and a private inbox key.")
+            .ValidateOnStart();
+        builder.Services.AddSingleton(s => s.GetRequiredService<IOptions<EmailOptions>>().Value);
+        builder.Services.AddHttpClient(BrevoEmailSender.ClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
+            .RedactLoggedHeaders(_ => true).RemoveAllLoggers();
+        builder.Services.AddSingleton<BrevoEmailSender>();
+        builder.Services.AddSingleton<DevelopmentEmailSender>();
+        builder.Services.AddSingleton<IEmailSender>(s => s.GetRequiredService<EmailOptions>().Provider == "DevelopmentMailbox"
+            ? s.GetRequiredService<DevelopmentEmailSender>() : s.GetRequiredService<BrevoEmailSender>());
         builder.Services.AddBrevoSms(builder.Configuration);
         builder.Services.AddSingleton<DevelopmentSmsSender>();
         builder.Services.AddSingleton<ISmsSender>(services => services.GetRequiredService<SmsOptions>().Provider switch
@@ -41,7 +53,8 @@ public static class AuthSetup
         builder.Services.AddScoped<AuthService>();
         builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
         {
-            options.SignIn.RequireConfirmedPhoneNumber = true;
+            // AuthService validates the configured proof channel before issuing a session.
+            options.SignIn.RequireConfirmedPhoneNumber = builder.Configuration["Auth:OtpChannel"] == "Sms";
             options.User.RequireUniqueEmail = false;
         }).AddEntityFrameworkStores<AlineaDbContext>();
         builder.Services.AddAuthorization();
@@ -100,7 +113,8 @@ public static class AuthSetup
         var user = session?.User;
         var revokedPhone = user is not null && await db.AllowedPhones.AnyAsync(x => x.Phone == user.PhoneNumber && !x.Enabled);
         if (session is not null && session.RevokedAt is null && session.ExpiresAt > clock.GetUtcNow()
-            && user is { IsDisabled: false, PhoneNumberConfirmed: true } && !revokedPhone
+            && user is { IsDisabled: false } && !revokedPhone
+            && (user.PhoneNumberConfirmed || (user.EmailConfirmed && await db.AllowedPhones.AnyAsync(x => x.Phone == user.PhoneNumber && x.Enabled && x.AuthorizedEmail == user.Email)))
             && AuthCrypto.Equal(user.SecurityStamp, context.Principal?.FindFirstValue("AspNet.Identity.SecurityStamp"))) return;
         if (revokedPhone && user is not null)
             await db.AuthSessions.Where(x => x.UserId == user.Id && x.RevokedAt == null).ExecuteUpdateAsync(set => set.SetProperty(x => x.RevokedAt, clock.GetUtcNow()));

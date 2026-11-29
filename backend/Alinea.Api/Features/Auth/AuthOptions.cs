@@ -7,11 +7,12 @@ namespace Alinea.Api.Features.Auth;
 
 public sealed class AuthOptions
 {
+    public string OtpChannel { get; set; } = "Email";
     public string OtpKey { get; set; } = "";
     public bool AllowInsecureLocalHttp { get; set; }
     public string DataProtectionPath { get; set; } = "";
     public string[] KnownProxies { get; set; } = [];
-    public static bool IsValid(AuthOptions options) => options.OtpKey.Length >= 64
+    public static bool IsValid(AuthOptions options) => options.OtpChannel is "Email" or "Sms" && options.OtpKey.Length >= 64
         && options.OtpKey.Length % 2 == 0
         && options.OtpKey.All(Uri.IsHexDigit)
         && options.KnownProxies.All(p => IPAddress.TryParse(p, out var ip) && !ip.Equals(IPAddress.Any) && !ip.Equals(IPAddress.IPv6Any));
