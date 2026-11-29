@@ -1,0 +1,16 @@
+{
+  "virtualAuthenticator": true,
+  "physicalFaceIdTested": false,
+  "geometry": {
+    "mobile": {
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "overflow": false,
+      "addButtonBackground": "rgb(6, 115, 204)"
+    },
+    "desktop": {
+      "font": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "overflow": false,
+      "addButtonBackground": "rgb(3, 81, 171)"
+    }
+  }
+}

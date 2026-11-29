@@ -8,6 +8,7 @@ namespace Alinea.Api.Infrastructure;
 
 public sealed class AlineaDbContext(DbContextOptions<AlineaDbContext> options) : IdentityDbContext<AppUser>(options)
 {
+    public DbSet<PasskeyCeremony> PasskeyCeremonies => Set<PasskeyCeremony>();
     public DbSet<AllowedPhone> AllowedPhones => Set<AllowedPhone>();
     public DbSet<FinancialTransaction> Transactions => Set<FinancialTransaction>();
     public DbSet<PaymentCard> Cards => Set<PaymentCard>();
@@ -27,6 +28,11 @@ public sealed class AlineaDbContext(DbContextOptions<AlineaDbContext> options) :
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        // Preserve the existing token/login columns when opting into schema v3.
+        modelBuilder.Entity<Microsoft.AspNetCore.Identity.IdentityUserLogin<string>>().Property(x => x.LoginProvider).Metadata.SetMaxLength(null);
+        modelBuilder.Entity<Microsoft.AspNetCore.Identity.IdentityUserLogin<string>>().Property(x => x.ProviderKey).Metadata.SetMaxLength(null);
+        modelBuilder.Entity<Microsoft.AspNetCore.Identity.IdentityUserToken<string>>().Property(x => x.LoginProvider).Metadata.SetMaxLength(null);
+        modelBuilder.Entity<Microsoft.AspNetCore.Identity.IdentityUserToken<string>>().Property(x => x.Name).Metadata.SetMaxLength(null);
         CatalogRules.Configure(modelBuilder);
         TransactionRules.Configure(modelBuilder);
         PlanningRules.Configure(modelBuilder);
@@ -53,9 +59,19 @@ public sealed class AlineaDbContext(DbContextOptions<AlineaDbContext> options) :
         });
         modelBuilder.Entity<AuthSession>(session =>
         {
+            session.Property(x => x.CredentialHash).HasMaxLength(64);
             session.ToTable("AUTH_SESSIONS"); session.HasKey(x => x.Id);
             session.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             session.HasIndex(x => x.ExpiresAt);
+        });
+        modelBuilder.Entity<PasskeyCeremony>(ceremony =>
+        {
+            ceremony.ToTable("PASSKEY_CEREMONIES"); ceremony.HasKey(x => x.Id);
+            ceremony.Property(x => x.Purpose).HasMaxLength(10);
+            ceremony.Property(x => x.UserId).HasMaxLength(450);
+            ceremony.Property(x => x.SecurityStamp).HasMaxLength(256);
+            ceremony.Property(x => x.DeviceHash).HasMaxLength(64);
+            ceremony.HasIndex(x => x.ExpiresAt);
         });
         modelBuilder.Entity<AuthRateBucket>(bucket =>
         {

@@ -27,6 +27,9 @@ services:
       Auth__AllowInsecureLocalHttp: ${AUTH_LOCAL_HTTP:-true}
       Auth__DataProtectionPath: /app/keys
       Auth__OtpChannel: ${AUTH_OTP_CHANNEL:-Email}
+      WebAuthn__Enabled: ${WEBAUTHN_ENABLED:-false}
+      WebAuthn__RpId: ${WEBAUTHN_RP_ID:-}
+      WebAuthn__Origins__0: ${WEBAUTHN_ORIGIN:-}
       Email__Provider: ${EMAIL_PROVIDER:-Disabled}
       Email__DevelopmentInboxKey: ${DEV_EMAIL_INBOX_KEY:-}
       Email__SendingEnabled: ${BREVO_EMAIL_SENDING_ENABLED:-false}

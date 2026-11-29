@@ -11,3 +11,38 @@
 }
 /* Programmatic heading focus announces the step; controls retain visible focus. */
 .ui-v2.auth-v2 .access-form-panel h2:focus { outline: none; }
+
+.ui-v2.passkey-access { min-height: 100dvh; padding: 32px max(20px, calc((100vw - 1040px) / 2)); }
+.ui-v2 .passkey-welcome { width: min(100%, 420px); margin: 64px auto 0; padding: 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.ui-v2 .passkey-welcome h1 { font-size: 28px; letter-spacing: -.8px; line-height: 1.25; margin: 24px 0 12px; }
+.ui-v2 .passkey-welcome > p { color: var(--muted); line-height: 1.6; }
+.ui-v2 .passkey-emblem { display: grid; place-items: center; width: 56px; height: 56px; background: var(--primary-soft); color: var(--primary-dark); border-radius: 16px; }
+.ui-v2 .passkey-emblem svg { width: 28px; height: 28px; }
+.ui-v2 .passkey-welcome .email-alternative { width: 100%; min-height: 52px; margin-top: 12px; }
+.ui-v2 .passkey-security { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; min-width: 0; }
+.ui-v2 .security-profile { display: grid; gap: 24px; align-content: start; min-width: 0; }
+.ui-v2 .security-title { display: flex; gap: 12px; align-items: center; }
+.ui-v2 .security-title > svg { width: 28px; height: 28px; color: var(--primary-dark); flex-shrink: 0; }
+.ui-v2 .security-title h2 { font-size: 22px; margin: 0 0 6px; }
+.ui-v2 .security-title p, .ui-v2 .passkey-security > p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.ui-v2 .passkey-security p { line-height: 1.6; }
+.ui-v2 .security-empty, .ui-v2 .security-reauth, .ui-v2 .security-confirm { padding: 16px; border-radius: 12px; background: var(--primary-soft); margin: 20px 0; }
+.ui-v2 .passkey-list { list-style: none; margin: 24px 0; padding: 0; }
+.ui-v2 .passkey-list li { border-bottom: 1px solid var(--line); padding: 16px 0; overflow-wrap: anywhere; }
+.ui-v2 .passkey-list small { display: block; color: var(--muted); margin-top: 6px; }
+.ui-v2 .passkey-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ui-v2 .passkey-security button:not(.primary-button) { color: var(--primary-dark); background: white; border: 1px solid var(--line); border-radius: 12px; min-height: 48px; padding: 10px 14px; }
+.ui-v2 .passkey-security button:disabled { color: var(--muted); background: var(--neutral); cursor: default; }
+.ui-v2 .passkey-security .primary-button:hover:not(:disabled), .ui-v2 .passkey-security .primary-button:active:not(:disabled) { background: var(--primary-dark); border-color: var(--primary-dark); }
+.ui-v2 .passkey-security label { display: block; margin: 20px 0 8px; font-size: 14px; }
+.ui-v2 .passkey-security input { width: 100%; min-height: 52px; padding: 12px; border: 1px solid var(--control-border); border-radius: 12px; background: white; }
+.ui-v2 .passkey-security form > button { margin-top: 12px; }
+.ui-v2 .passkey-offer { max-width: 1040px; margin: 20px auto; padding: 20px; border-radius: 16px; border: 1px solid var(--line); background: var(--primary-soft); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.ui-v2 .passkey-offer p { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+.ui-v2 .passkey-offer button { min-height: 48px; }
+.ui-v2 .passkey-offer button:last-child { background: transparent; color: var(--primary-dark); border: 0; padding: 12px; }
+@media (max-width: 599px) {
+  .ui-v2 .passkey-welcome { margin-top: 40px; padding: 24px; }
+  .ui-v2 .passkey-security { padding: 20px; }
+  .ui-v2 .passkey-offer { margin: 16px; }
+}

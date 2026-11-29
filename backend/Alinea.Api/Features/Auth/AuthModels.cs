@@ -40,12 +40,27 @@ public sealed class OtpChallenge
 
 public sealed class AuthSession
 {
+    public DateTimeOffset? VerifiedAt { get; set; }
+    public string? CredentialHash { get; set; }
     public Guid Id { get; set; }
     public required string UserId { get; set; }
     public AppUser User { get; set; } = null!;
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }
     public DateTimeOffset? RevokedAt { get; set; }
+}
+
+public sealed class PasskeyCeremony
+{
+    public Guid Id { get; set; }
+    public required string Purpose { get; set; }
+    public string? UserId { get; set; }
+    public Guid? SessionId { get; set; }
+    public string? SecurityStamp { get; set; }
+    public required string DeviceHash { get; set; }
+    public required string ProtectedState { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset? ConsumedAt { get; set; }
 }
 
 public sealed class AuthRateBucket

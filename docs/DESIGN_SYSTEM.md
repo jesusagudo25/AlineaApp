@@ -21,6 +21,8 @@ Nuevo gasto: pantalla completa móvil y panel escritorio. Gasto inicial / Ingres
 
 ## Patrones globales
 
+AUTH V2.2: acceso minimalista con «Bienvenido de nuevo», Passkey principal y «Usar código por correo» alternativo. Activación opcional tras OTP y gestión propia en Seguridad dentro de Ajustes. Sin botones biométricos simulados ni promesa de Face ID exclusivo. Mantener los tokens y componentes aprobados.
+
 - Acceso: marca, mensaje breve y panel sin navegación privada. Registro y OTP mantienen seguridad y comportamiento existentes. Perfil en Ajustes, teléfono enmascarado.
 - Actividad: agrupación por fecha, icono, concepto, cuenta y cantidad; filtros cerrados inicialmente. Ingresos y gastos reutilizan el formulario rápido. Transferencias, edición, anulación y compras/pagos usan panel compartido con foco contenido y cierre seguro. Historial de cambios y anulación bajo demanda.
 - Bancos/cuentas/categorías: listas de superficies, iconos, saldo actual protagonista y datos de apertura secundarios. Configuración inicial guiada con acciones directas y categorías sugeridas solo tras consentimiento.

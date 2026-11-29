@@ -1,5 +1,7 @@
 # AlineaApp
 
+Alcance vigente AUTH V2.2: [contrato](docs/contracts/AUTH-V2.2.md) y [política](docs/AUTH-V2.2.md). Passkeys nativas de Identity 10, OTP de correo conservado, verificación reciente para credenciales, RP ID/orígenes explícitos y UI V2. Sin cambios financieros ni migraciones habituales. La duración de sesión sigue en 30 minutos; la ampliación solo está propuesta. Esta autorización prevalece sobre las congelaciones históricas de autenticación.
+
 Lee el contrato de la fase activa en `docs/contracts/` y las decisiones antes de modificar. Inspecciona entorno y cambios existentes; aplica el mínimo cambio correcto. No hacer commits, pushes, despliegues ni cambios en Cloudflare o Raspberry Pi sin autorización explícita.
 
 La autorización posterior AUTH V2.1 amplía exclusivamente autenticación y correo: [política y operación](docs/AUTH-V2.1.md). Teléfono como identificador, destinatario asociado por CLI y resuelto por servidor; correo verificado no acredita teléfono. Conservar UI V2 y finanzas. Sin correos reales hasta autorización, ni migraciones al entorno habitual en esta entrega. Esta autorización prevalece sobre la congelación histórica de autenticación/Brevo de UI V2.

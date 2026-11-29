@@ -51,8 +51,23 @@ public static class AuthSetup
             _ => new DisabledSmsSender()
         });
         builder.Services.AddScoped<AuthService>();
+        builder.Services.AddScoped<PasskeyService>();
+        builder.Services.AddOptions<WebAuthnOptions>().BindConfiguration("WebAuthn")
+            .Validate<IHostEnvironment>(WebAuthnOptions.IsValid, "WebAuthn configuration invalid; details suppressed.").ValidateOnStart();
+        builder.Services.AddSingleton(s => s.GetRequiredService<IOptions<WebAuthnOptions>>().Value);
+        builder.Services.AddOptions<IdentityPasskeyOptions>().Configure<WebAuthnOptions>((o, settings) =>
+        {
+            o.ServerDomain = settings.RpId;
+            o.UserVerificationRequirement = "required";
+            o.ResidentKeyRequirement = "required";
+            o.AttestationConveyancePreference = "none";
+            o.AuthenticatorTimeout = TimeSpan.FromMinutes(2);
+            o.ValidateOrigin = context => ValueTask.FromResult(settings.Origins.Contains(context.Origin, StringComparer.Ordinal)
+                && !context.CrossOrigin);
+        });
         builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
         {
+            options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
             // AuthService validates the configured proof channel before issuing a session.
             options.SignIn.RequireConfirmedPhoneNumber = builder.Configuration["Auth:OtpChannel"] == "Sms";
             options.User.RequireUniqueEmail = false;

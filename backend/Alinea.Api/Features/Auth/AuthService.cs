@@ -40,7 +40,7 @@ public sealed class AuthService(AlineaDbContext db, UserManager<AppUser> users, 
         catch { await transaction.DisposeAsync(); throw; }
     }
 
-    private async Task<bool> HitAsync(string scope, string subject, int limit, CancellationToken ct)
+    internal async Task<bool> HitAsync(string scope, string subject, int limit, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
         var window = now.ToUnixTimeSeconds() / 900;
@@ -200,7 +200,7 @@ public sealed class AuthService(AlineaDbContext db, UserManager<AppUser> users, 
             if (!(await users.UpdateAsync(user)).Succeeded) { await CommitAsync(transaction, ct); return null; }
         }
         else if (challenge.Channel == "Sms") user.PhoneNumberConfirmed = true;
-        var session = new AuthSession { Id = Guid.NewGuid(), UserId = user.Id, CreatedAt = clock.GetUtcNow(), ExpiresAt = clock.GetUtcNow().AddMinutes(30) };
+        var session = new AuthSession { Id = Guid.NewGuid(), UserId = user.Id, CreatedAt = clock.GetUtcNow(), VerifiedAt = clock.GetUtcNow(), ExpiresAt = clock.GetUtcNow().AddMinutes(30) };
         db.AuthSessions.Add(session);
         Audit(purpose == "register" ? "registration.completed" : "login.completed", challenge.PhoneHash);
         await CommitAsync(transaction, ct);

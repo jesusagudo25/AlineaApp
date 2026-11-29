@@ -31,6 +31,7 @@ public sealed class AuthFactory : WebApplicationFactory<Program>
     public string EnvironmentName { get; init; } = "Testing";
     public string Provider { get; init; } = "DevelopmentMailbox";
     public string Channel { get; init; } = "Sms";
+    public bool PasskeysEnabled { get; init; }
     public HttpMessageHandler? EmailTransport { get; init; }
     public bool Insecure { get; init; }
     public bool FailDelivery { get; init; }
@@ -44,6 +45,7 @@ public sealed class AuthFactory : WebApplicationFactory<Program>
             ["Database:ConnectionString"] = System.Environment.GetEnvironmentVariable("ALINEA_TEST_CONNECTION") ?? throw new InvalidOperationException("PostgreSQL de pruebas requerido."),
             ["Database:ApplyMigrationsOnStartup"] = "true", ["Auth:OtpKey"] = Key,
             ["Auth:OtpChannel"] = Channel,
+            ["WebAuthn:Enabled"] = PasskeysEnabled.ToString(), ["WebAuthn:RpId"] = "localhost", ["WebAuthn:Origins:0"] = "https://localhost",
             ["Email:Provider"] = Channel != "Email" ? "Disabled" : EmailTransport is null ? "DevelopmentMailbox" : "Brevo",
             ["Email:DevelopmentInboxKey"] = InboxKey,
             ["Email:SendingEnabled"] = (EmailTransport is not null).ToString(),
@@ -70,6 +72,7 @@ public sealed class AuthFactory : WebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AlineaDbContext>();
         // Solo la base efímera ALINEA_TEST_CONNECTION: nunca la base del piloto.
+        await db.PasskeyCeremonies.ExecuteDeleteAsync();
         await db.FinancialRequests.ExecuteDeleteAsync();
         await db.TransactionRevisions.ExecuteDeleteAsync();
         await db.Transactions.ExecuteDeleteAsync();

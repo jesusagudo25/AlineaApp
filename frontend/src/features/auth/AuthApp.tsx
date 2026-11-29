@@ -3,6 +3,9 @@ import { UiIcon as Icon } from '../finance/UiIcon';
 import { authApi, AuthError, isRecord } from './api';
 import { CatalogApp } from '../finance/CatalogApp';
 import './auth.css';
+import { passkeyMessage, passkeysSupported, usePasskey } from './passkeys';
+import { SecurityPanel } from './SecurityPanel';
+import { FormSheet } from '../finance/ProductUI';
 
 type Profile = { id: string; phone: string; name: string | null; email: string | null };
 function profile(value: unknown): Profile {
@@ -22,6 +25,9 @@ export function AuthApp() {
   const proof = useRef('');
   const [user, setUser] = useState<Profile | null>(null);
   const [delivery, setDelivery] = useState('');
+  const [passkeysEnabled, setPasskeysEnabled] = useState(false), [emailForm, setEmailForm] = useState(false);
+  const [offerPasskey, setOfferPasskey] = useState(false), [securityOpen, setSecurityOpen] = useState(false);
+  const passkeyAbort = useRef<AbortController | null>(null);
   const emailDelivery = delivery === 'email' || delivery === 'local-email';
   const [until, setUntil] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -37,7 +43,7 @@ export function AuthApp() {
       try {
         const status = await authApi('/status', undefined, controller.signal);
         if (!isRecord(status) || typeof status.deliveryMode !== 'string') throw new Error('Estado del servicio no válido.');
-        if (active) setDelivery(status.deliveryMode);
+        if (active) { setDelivery(status.deliveryMode); setPasskeysEnabled(status.passkeysEnabled === true); }
         try {
           const current = profile(await authApi('/session', undefined, controller.signal));
           if (active) { setUser(current); setStage('session'); }
@@ -47,7 +53,7 @@ export function AuthApp() {
         }
       } catch (cause) { if (active) { setError(message(cause)); setStage('phone'); } }
     }
-    void load(); return () => { active = false; controller.abort(); };
+    void load(); return () => { active = false; controller.abort(); passkeyAbort.current?.abort(); };
   }, []);
   useEffect(() => { heading.current?.focus(); }, [stage]);
   useEffect(() => {
@@ -74,6 +80,10 @@ export function AuthApp() {
     });
     proof.current = ''; setCode(''); setPhone(''); setName('');
     setUser(profile(await authApi('/session'))); setStage('session');
+    if (passkeysEnabled) {
+      try { const inventory = await authApi('/passkeys/'); setOfferPasskey(isRecord(inventory) && Array.isArray(inventory.items) && inventory.items.length === 0); }
+      catch { setOfferPasskey(false); }
+    }
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -90,10 +100,30 @@ export function AuthApp() {
     });
   }
   function reset() { setStage('phone'); setCode(''); proof.current = ''; setError(''); setNotice(''); }
+  function expired() { setUser(null); setPurpose('login'); setSecurityOpen(false); setOfferPasskey(false); setEmailForm(false); reset(); setError('Tu sesión ha vencido. Inicia sesión de nuevo.'); }
+  function enterByEmail() { void act(async () => { await authApi('/logout', {}); setUser(null); setPurpose('login'); setSecurityOpen(false); setOfferPasskey(false); setEmailForm(true); reset(); }); }
+
+  if (stage === 'phone' && passkeysEnabled && !emailForm) return <main className="ui-v2 auth-v2 passkey-access"><span className="auth-brand">alinea.</span>
+    <section className="passkey-welcome" aria-labelledby="welcome-title" aria-busy={busy}>
+      <span className="passkey-emblem"><Icon name="lock" /></span><h1 id="welcome-title">Bienvenido de nuevo.</h1><p>Tu dinero, más claro. Entra y sigue con tu día.</p>
+      {error && <p role="alert" className="field-error">{error}</p>}
+      {passkeysSupported() ? <><button className="primary-button" disabled={busy} onClick={() => void act(async () => {
+        const controller = new AbortController(); passkeyAbort.current = controller;
+        try { await usePasskey('login', undefined, controller.signal); setUser(profile(await authApi('/session'))); setStage('session'); setOfferPasskey(false); }
+        catch (cause) { throw new AuthError(400, passkeyMessage(cause)); }
+        finally { passkeyAbort.current = null; }
+      })}>{busy ? 'Esperando al dispositivo…' : 'Entrar con Passkey'}<Icon name="arrow" /></button>
+      <p className="field-hint">Tu dispositivo puede pedirte su código, huella o reconocimiento facial.</p></>
+        : <p>Las Passkeys necesitan una conexión segura y un navegador compatible. Puedes entrar por correo.</p>}
+      {busy && <button className="secondary-button" onClick={() => passkeyAbort.current?.abort()}>Cancelar verificación</button>}
+      <button className="secondary-button email-alternative" disabled={busy} onClick={() => { setEmailForm(true); setError(''); }}>Usar código por correo</button>
+    </section></main>;
 
   if (stage === 'session' && user) return <main className="ui-v2">
     {error && <p className="field-error" role="alert">{error}</p>}
-    <CatalogApp profile={<header className="session-header"><div><h2>Tu perfil</h2><p>{user.name || 'Mi cuenta'} · <span>•••• {user.phone.slice(-4)}</span></p>{user.email && <p>{user.email}</p>}</div><button className="secondary-button" disabled={busy} onClick={() => void act(async () => { await authApi('/logout', {}); setUser(null); setPurpose('login'); reset(); })}>Cerrar sesión</button></header>} onSessionExpired={() => { setUser(null); setPurpose('login'); reset(); setError('Tu sesión ha vencido. Inicia sesión de nuevo.'); }} />
+    {passkeysEnabled && offerPasskey && passkeysSupported() && <aside className="passkey-offer"><div><strong>La próxima vez, entra con una Passkey.</strong><p>Sin esperar un correo. Puedes configurarla cuando quieras.</p></div><button className="secondary-button" onClick={() => { setOfferPasskey(false); setSecurityOpen(true); }}>Activar Passkey</button><button onClick={() => setOfferPasskey(false)}>Ahora no</button></aside>}
+    {securityOpen && <FormSheet title="Activar Passkey" onClose={() => setSecurityOpen(false)}><SecurityPanel onExpired={expired} onEmail={enterByEmail} onAdded={() => setOfferPasskey(false)} /></FormSheet>}
+    <CatalogApp profile={<div className="security-profile"><header className="session-header"><div><h2>Tu perfil</h2><p>{user.name || 'Mi cuenta'} · <span>•••• {user.phone.slice(-4)}</span></p>{user.email && <p>{user.email}</p>}</div><button className="secondary-button" disabled={busy} onClick={() => void act(async () => { await authApi('/logout', {}); setUser(null); setPurpose('login'); setEmailForm(false); reset(); })}>Cerrar sesión</button></header>{passkeysEnabled && !securityOpen && <SecurityPanel onExpired={expired} onEmail={enterByEmail} />}</div>} onSessionExpired={expired} />
   </main>;
   return <main className="ui-v2 auth-v2"><span className="auth-brand">alinea.</span>
     <section className="access-layout" aria-labelledby="auth-title">
@@ -109,6 +139,7 @@ export function AuthApp() {
           <button disabled={busy} aria-pressed={purpose === 'login'} onClick={() => setPurpose('login')}>Iniciar sesión</button>
           <button disabled={busy} aria-pressed={purpose === 'register'} onClick={() => setPurpose('register')}>Registrarme</button>
         </div>}
+        {stage === 'phone' && passkeysEnabled && <button className="secondary-button" disabled={busy} onClick={() => { setEmailForm(false); setError(''); }}>Usar Passkey</button>}
         <h2 ref={heading} tabIndex={-1}>{stage === 'loading' ? 'Comprobando sesión…' : stage === 'session' ? 'Tu perfil' : stage === 'code' ? emailDelivery ? 'Revisa tu correo' : 'Verificar tu teléfono' : stage === 'profile' ? 'Completar registro' : purpose === 'register' ? 'Crear acceso' : 'Entrar a AlineaApp'}</h2>
         {stage !== 'loading' && stage !== 'session' && <p className="form-intro">{stage === 'phone' ? emailDelivery ? 'Usa tu teléfono habitual. Enviaremos el código al correo autorizado para tu cuenta.' : 'Verifica tu teléfono con un código de un solo uso.' : stage === 'code' ? emailDelivery ? 'Si tu número tiene acceso, recibirás el código en su correo autorizado.' : 'Introduce el código para continuar.' : emailDelivery ? 'Correo verificado. ¿Cómo te llamamos?' : 'Tu teléfono está verificado. Completa los datos opcionales.'}</p>}
         {error && <p className="field-error" role="alert">{error}</p>}

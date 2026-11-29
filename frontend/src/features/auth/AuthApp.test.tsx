@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthApp } from './AuthApp';
 import { authApi, AuthError } from './api';
+import { usePasskey } from './passkeys';
+vi.mock('./passkeys', async original => ({ ...await original<typeof import('./passkeys')>(), usePasskey: vi.fn(), passkeysSupported: () => true }));
 vi.mock('./api', async importOriginal => ({ ...await importOriginal<typeof import('./api')>(), authApi: vi.fn() }));
 const api = vi.mocked(authApi);
 const user = { id: 'synthetic-id', phone: '+999000000001', name: null, email: null };
@@ -26,6 +28,23 @@ async function request(register = false) {
 }
 
 describe('autenticación funcional', () => {
+  it('presenta Passkey como acceso principal y mantiene la alternativa por correo', async () => {
+    api.mockImplementation(async path => { if (path === '/status') return { deliveryMode: 'local-email', passkeysEnabled: true }; throw new AuthError(401, ''); });
+    render(<AuthApp />);
+    expect(await screen.findByRole('heading', { name: 'Bienvenido de nuevo.' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Entrar con Passkey' })).toBeInTheDocument();
+    expect(screen.queryByText('Face ID')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Usar código por correo' }));
+    expect(await screen.findByLabelText('Número de teléfono')).toBeInTheDocument();
+  });
+  it('una Passkey rechazada no muestra una sesión autenticada y permite recuperar por correo', async () => {
+    api.mockImplementation(async path => { if (path === '/status') return { deliveryMode: 'local-email', passkeysEnabled: true }; throw new AuthError(401, ''); });
+    vi.mocked(usePasskey).mockRejectedValueOnce(new DOMException('Cancelled', 'NotAllowedError'));
+    render(<AuthApp />); fireEvent.click(await screen.findByRole('button', { name: 'Entrar con Passkey' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se completó la verificación');
+    expect(screen.getByRole('button', { name: 'Usar código por correo' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Ajustes' })).not.toBeInTheDocument();
+  });
   it('explica el correo autorizado sin pedir otro destinatario ni acreditar el teléfono', async () => {
     api.mockImplementation(async path => {
       if (path === '/status') return { deliveryMode: 'local-email' };

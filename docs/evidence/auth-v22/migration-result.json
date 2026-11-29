@@ -1,0 +1,6 @@
+{
+  "isolated": true,
+  "existingUsersSessionsTokensLoginsAllowedPhonesPreserved": true,
+  "oldSessionsRequireReverification": true,
+  "migrations": 7
+}

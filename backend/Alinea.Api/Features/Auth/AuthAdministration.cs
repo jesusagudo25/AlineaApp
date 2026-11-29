@@ -25,6 +25,7 @@ public sealed class AuthAdministration(AlineaDbContext db, AuthCrypto crypto, Ti
         var user = await db.Users.SingleOrDefaultAsync(x => x.PhoneNumber == phone, ct);
         if (user is not null)
         {
+            await db.UserPasskeys.Where(x => x.UserId == user.Id).ExecuteDeleteAsync(ct);
             user.Email = normalized; user.NormalizedEmail = normalized?.ToUpperInvariant(); user.EmailConfirmed = false;
             user.SecurityStamp = Guid.NewGuid().ToString();
             await db.AuthSessions.Where(x => x.UserId == user.Id && x.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAt, now), ct);
@@ -55,6 +56,7 @@ public sealed class AuthAdministration(AlineaDbContext db, AuthCrypto crypto, Ti
         }
         if (user is not null && command != "--allow-phone")
         {
+            if (command != "--enable-user") await db.UserPasskeys.Where(x => x.UserId == user.Id).ExecuteDeleteAsync(ct);
             if (command == "--enable-user" && allowed is { Enabled: false })
                 throw new InvalidOperationException("A revoked phone cannot be enabled.");
             user.IsDisabled = command != "--enable-user";

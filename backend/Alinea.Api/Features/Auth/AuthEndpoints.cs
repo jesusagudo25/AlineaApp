@@ -49,7 +49,8 @@ public static class AuthEndpoints
             Device(context, crypto, options);
             return Results.Ok(new { token = csrf.GetAndStoreTokens(context).RequestToken });
         });
-        auth.MapGet("/status", (AuthOptions options, EmailOptions email, SmsOptions sms, IOptions<BrevoSmsOptions> brevo) => Results.Ok(new { deliveryMode = options.OtpChannel == "Email"
+        MapPasskeys(auth);
+        auth.MapGet("/status", (AuthOptions options, EmailOptions email, SmsOptions sms, WebAuthnOptions passkeys, IOptions<BrevoSmsOptions> brevo) => Results.Ok(new { passkeysEnabled = passkeys.Enabled, deliveryMode = options.OtpChannel == "Email"
             ? email.Provider == "DevelopmentMailbox" ? "local-email" : email.Available ? "email" : "unavailable"
             : sms.Provider == "DevelopmentMailbox" ? "local-test" : sms.Provider == "Brevo" && brevo.Value.SendingEnabled ? "sms" : "unavailable", cooldownSeconds = 60 }));
         auth.MapPost("/otp/request", async (OtpRequest input, HttpContext http, AuthService service, AuthCrypto crypto, AuthOptions options, EmailOptions email, SmsOptions sms, IOptions<BrevoSmsOptions> brevo, CancellationToken ct) =>
@@ -107,6 +108,26 @@ public static class AuthEndpoints
                 return code is null ? Results.NotFound() : Results.Ok(new { code });
             });
         }
+    }
+
+    private static void MapPasskeys(RouteGroupBuilder auth)
+    {
+        var group = auth.MapGroup("/passkeys");
+        group.AddEndpointFilter(async (context, next) => context.HttpContext.RequestServices.GetRequiredService<PasskeyService>().Available(context.HttpContext)
+            ? await next(context) : Results.Problem(statusCode: 503, title: "Las Passkeys no están disponibles en esta dirección."));
+        group.MapGet("/", (PasskeyService service, HttpContext http, CancellationToken ct) => service.ListAsync(http, ct)).RequireAuthorization();
+        foreach (var purpose in new[] { "register", "login", "reauth" })
+        {
+            var options = group.MapPost("/" + purpose + "/options", (PasskeyService service, HttpContext http, CancellationToken ct) => service.OptionsAsync(purpose, http, ct));
+            var finish = group.MapPost("/" + purpose + "/finish", async (PasskeyFinish input, PasskeyService service, HttpContext http, SignInManager<AppUser> signIn, CancellationToken ct) =>
+            {
+                var result = await service.FinishAsync(purpose, input, http, ct);
+                return result.Session is null ? result.Result : await SignInAsync(result.Session, http, signIn);
+            });
+            if (purpose != "login") { options.RequireAuthorization(); finish.RequireAuthorization(); }
+        }
+        group.MapPost("/rename", (PasskeyChange input, PasskeyService service, HttpContext http, CancellationToken ct) => service.ChangeAsync(input, false, http, ct)).RequireAuthorization();
+        group.MapPost("/revoke", async (PasskeyChange input, PasskeyService service, HttpContext http, CancellationToken ct) => await service.ChangeAsync(input, true, http, ct)).RequireAuthorization();
     }
 
     private static async Task<IResult> SignInAsync(VerifiedSession? session, HttpContext http, SignInManager<AppUser> signIn)
