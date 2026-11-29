@@ -1,0 +1,67 @@
+{
+  "habitual": {
+    "state": {
+      "users": 1,
+      "allowedPhones": 1,
+      "authorizedEmails": 0,
+      "accounts": 0,
+      "accessProtected": "YES"
+    },
+    "migrationIds": [
+      "20261111023309_InitialConfiguration",
+      "20261111035915_Authentication",
+      "20261122221226_FinancialCatalogs",
+      "20261122224023_FinancialTransactions",
+      "20261123001813_CardsAndCommitments",
+      "20261129153613_EmailOtp",
+      "20261129185523_Passkeys"
+    ],
+    "pendingMigrations": 0,
+    "services": [
+      {
+        "service": "api",
+        "state": "running",
+        "health": "healthy",
+        "image": "alinea-local-api"
+      },
+      {
+        "service": "frontend",
+        "state": "running",
+        "health": "healthy",
+        "image": "alinea-local-frontend"
+      },
+      {
+        "service": "postgres",
+        "state": "running",
+        "health": "healthy",
+        "image": "postgres:18@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42"
+      }
+    ],
+    "configuration": {
+      "emailProvider": "Brevo",
+      "smsProvider": "Disabled",
+      "emailSendingEnabled": false,
+      "brevoKeyProvided": true,
+      "brevoSenderProvided": true,
+      "webAuthnRpId": "localhost",
+      "webAuthnOrigin": "http://localhost:8080",
+      "dataProtectionVolume": "alinea-local_auth_keys"
+    }
+  },
+  "gitReview": {
+    "stagedFiles": 0,
+    "secretMatches": [],
+    "personalDataMatches": []
+  },
+  "checks": [
+    "/health: 200",
+    "/health/ready: 200",
+    "/api/auth/session: 401",
+    "/api/finance/accounts: 401",
+    "/api/auth/passkeys/: 401",
+    "Passkeys enabled; email obeys configured sending block",
+    "Chrome manifest parsed without errors"
+  ],
+  "realMessagesSent": false,
+  "syntheticWritesInHabitualDatabase": false
+}

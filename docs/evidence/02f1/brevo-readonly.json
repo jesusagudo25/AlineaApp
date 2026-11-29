@@ -1,0 +1,21 @@
+{
+  "keyProvided": true,
+  "senderProvided": true,
+  "sendingEnabled": false,
+  "realMessagesSent": false,
+  "configuredSenderMatchesRequested": true,
+  "accountHttpStatus": 403,
+  "accountContentType": "application/json",
+  "accountErrorCode": "permission_denied",
+  "accountErrorDescription": "api key is not authorized for resource \"account\"",
+  "accountMentionsIpRestriction": false,
+  "accountResourcePermissionDenied": false,
+  "accountInvalidKeyMessage": false,
+  "sendersHttpStatus": 403,
+  "sendersContentType": "application/json",
+  "sendersErrorCode": "permission_denied",
+  "sendersErrorDescription": "api key is not authorized for resource \"account\"",
+  "sendersMentionsIpRestriction": false,
+  "sendersResourcePermissionDenied": false,
+  "sendersInvalidKeyMessage": false
+}
