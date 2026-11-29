@@ -40,7 +40,7 @@ describe('tarjetas y compromisos', () => {
     let finish: ((v: unknown) => void) | undefined; api.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar realización' })); expect(screen.getByRole('button', { name: 'Guardando…' })).toBeDisabled();
     expect(api).toHaveBeenCalledWith('commitments/plan/confirm', 'POST', expect.objectContaining({ dueDate: '2026-11-10', version: 'version', accountId: 'account', requestId: expect.any(String) }), expect.any(AbortSignal));
-    finish!({}); await screen.findByText('Compromiso realizado mediante una transacción real vinculada.');
+    finish!({}); await screen.findByText('Listo, ya está registrado.');
   });
   it('notifica expiración de sesión sin mostrar saldos falsos', async () => {
     api.mockRejectedValue(new AuthError(401, 'Sesión vencida')); const expired = vi.fn(); render(<PlanningApp mode="cards" onSessionExpired={expired} />);

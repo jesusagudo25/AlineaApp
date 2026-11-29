@@ -51,15 +51,20 @@ describe('autenticación funcional', () => {
     expect(api).not.toHaveBeenCalledWith('/register', expect.anything());
     api.mockImplementation(async path => path === '/session' ? user : { authenticated: true });
     fireEvent.click(screen.getByRole('button', { name: 'Completar registro' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ajustes' }));
     await screen.findByRole('heading', { name: 'Tu perfil' });
     expect(api).toHaveBeenCalledWith('/register', { verificationToken: 'ephemeral-proof', name: null, email: null });
-    expect(screen.getByText(user.phone)).toBeInTheDocument();
+    expect(screen.getByText(`•••• ${user.phone.slice(-4)}`)).toBeInTheDocument();
+    expect(screen.queryByText(user.phone)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+    expect(await screen.findByRole('button', { name: 'Iniciar sesión' })).toHaveAttribute('aria-pressed', 'true');
   });
   it('inicia sesión tras verificar y cierra la sesión en el servidor', async () => {
     render(<AuthApp />); await request();
     api.mockImplementation(async path => path === '/otp/verify' ? { verificationToken: 'ephemeral-proof' } : path === '/session' ? user : null);
     fireEvent.change(screen.getByLabelText('Código de seis dígitos'), { target: { value: '000000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Verificar código' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ajustes' }));
     await screen.findByRole('button', { name: 'Cerrar sesión' });
     expect(api).toHaveBeenCalledWith('/login', { verificationToken: 'ephemeral-proof' });
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));

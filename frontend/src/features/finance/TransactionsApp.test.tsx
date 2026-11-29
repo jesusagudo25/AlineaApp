@@ -19,6 +19,7 @@ describe('transacciones', () => {
   it('muestra carga, vacío y filtros enviados al servidor', async () => {
     render(<TransactionsApp onSessionExpired={vi.fn()} />); expect(screen.getByRole('status')).toHaveTextContent('Cargando');
     await screen.findByText('No hay movimientos para estos filtros.');
+    fireEvent.click(screen.getByText('Filtrar actividad'));
     fireEvent.change(screen.getByLabelText('Filtrar tipo'), { target: { value: 'transfer' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
     await waitFor(() => expect(api).toHaveBeenCalledWith(expect.stringContaining('kind=transfer'), 'GET', undefined, expect.any(AbortSignal)));
@@ -31,7 +32,7 @@ describe('transacciones', () => {
     fireEvent.change(screen.getByLabelText('Categoría del movimiento'), { target: { value: 'category' } });
     fireEvent.change(screen.getByLabelText('Importe (USD)'), { target: { value: '12.34' } });
     api.mockRejectedValueOnce(new TypeError('timeout'));
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar movimiento' })); await screen.findByText(/No se pudo completar la consulta/);
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar movimiento' })); await screen.findByText(/No se pudo completar la operación/);
     const first = api.mock.calls.find(c => c[1] === 'POST')![2] as { requestId: string };
     api.mockRejectedValueOnce(new AuthError(409, 'Conflicto controlado'));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar movimiento' })); await screen.findByText('Conflicto controlado');
@@ -53,13 +54,14 @@ describe('transacciones', () => {
     const row = { id: 'movement', version: 'v1', kind: 'expense', accountId: 'account', destinationAccountId: null, categoryId: 'category', amount: '10.00', date: '2026-11-10', description: 'Ensayo', isVoided: false };
     api.mockImplementation(async path => path === 'accounts' ? [account] : path === 'categories' ? [category] : path === 'cards' ? [] : path === 'transactions/movement' ? { transaction: row, revisions: [] } : { ...empty, total: 1, items: [row] });
     render(<TransactionsApp onSessionExpired={vi.fn()} />); await screen.findByRole('button', { name: 'Detalle Ensayo' });
-    fireEvent.click(screen.getByRole('button', { name: 'Detalle Ensayo' })); await screen.findByLabelText('Motivo de anulación');
+    fireEvent.click(screen.getByRole('button', { name: 'Detalle Ensayo' })); await screen.findByLabelText('Motivo de anulación'); fireEvent.click(screen.getByText('Anular movimiento'));
     fireEvent.change(screen.getByLabelText('Motivo de anulación'), { target: { value: 'Primera corrección' } }); fireEvent.click(screen.getByRole('button', { name: 'Confirmar anulación' }));
-    await screen.findByText('Movimiento anulado. Su trazabilidad se conserva.');
+    await screen.findByText('Movimiento anulado. Conservamos su historial.');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Detalle Ensayo' })).toBeEnabled()); fireEvent.click(screen.getByRole('button', { name: 'Detalle Ensayo' }));
-    await screen.findByLabelText('Motivo de anulación'); expect(screen.queryByText('Movimiento anulado. Su trazabilidad se conserva.')).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByText('Anular movimiento'));
+    await screen.findByLabelText('Motivo de anulación'); expect(screen.queryByText('Movimiento anulado. Conservamos su historial.')).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Motivo de anulación'), { target: { value: 'Segunda corrección' } });
     let finish: ((v: unknown) => void) | undefined; api.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; })); fireEvent.click(screen.getByRole('button', { name: 'Confirmar anulación' }));
-    expect(screen.queryByText('Movimiento anulado. Su trazabilidad se conserva.')).not.toBeInTheDocument(); finish!({}); await screen.findByText('Movimiento anulado. Su trazabilidad se conserva.');
+    expect(screen.queryByText('Movimiento anulado. Conservamos su historial.')).not.toBeInTheDocument(); finish!({}); await screen.findByText('Movimiento anulado. Conservamos su historial.');
   });
 });

@@ -8,6 +8,7 @@ import { categoryIcon, UiIcon } from './UiIcon';
 type Snapshot = { accounts: Account[]; cards: Card[]; period: History; recent: History; forecast: Forecast; upcoming: Forecast };
 export type Destination = 'home' | 'movements' | 'catalogs' | 'cards' | 'commitments' | 'summary' | 'settings';
 const kinds = { expense: 'Gasto', income: 'Ingreso', transfer: 'Transferencia', card_payment: 'Pago de tarjeta' };
+export function localGreeting(hour = new Date().getHours()) { return hour < 12 ? 'Hola, buenos días' : hour < 19 ? 'Hola, buenas tardes' : 'Hola, buenas noches'; }
 function monthPeriod() {
   const today = businessToday(), [year, month] = today.split('-').map(Number);
   return { from: `${today.slice(0, 7)}-01`, to: new Date(Date.UTC(year!, month!, 0)).toISOString().slice(0, 10) };
@@ -41,7 +42,7 @@ export function Dashboard({ onSessionExpired, navigate, summary = false }: { onS
   }
   const activeAccounts = data?.accounts.filter(row => row.isActive) ?? [], activeCards = data?.cards.filter(row => row.isActive) ?? [];
   return <section className={`dashboard dashboard-v2 ${summary ? 'dashboard-summary' : ''}`} aria-label="Resumen financiero">
-    <header className="home-greeting"><h1>{summary ? 'Resumen' : 'Hola, qué gusto verte'}</h1><p>{summary ? 'Tus cuentas y lo que viene.' : 'Así van tus finanzas.'}</p></header>
+    <header className="home-greeting"><h1>{summary ? 'Resumen' : localGreeting()}</h1><p>{summary ? 'Tus cuentas y lo que viene.' : 'Así van tus finanzas.'}</p></header>
     {summary && <details className="period-picker"><summary>Período · {period.from} a {period.to}</summary><form className="dashboard-period" aria-label="Período del resumen" onSubmit={apply}>
       <label>Desde<input type="date" required value={draft.from} onChange={event => setDraft({ ...draft, from: event.target.value })} /></label>
       <label>Hasta<input type="date" required value={draft.to} min={draft.from} onChange={event => setDraft({ ...draft, to: event.target.value })} /></label>
@@ -60,7 +61,7 @@ export function Dashboard({ onSessionExpired, navigate, summary = false }: { onS
           {!data.recent.items.length ? <p className="finance-empty">Todavía no hay movimientos. Tu próximo gasto aparecerá aquí.</p> : <ul>{data.recent.items.map(row => <li key={row.id}><span className={`movement-icon ${categoryIcon(row.description)}`}><UiIcon name={categoryIcon(row.description)} /></span><div><strong>{row.description || kinds[row.kind]}</strong><span>{row.date === businessToday() ? 'Hoy' : row.date}{row.isVoided ? ' · Anulado' : ''}</span></div><strong className={row.isVoided ? 'voided-amount' : ''}>{row.kind === 'expense' ? '−' : row.kind === 'income' ? '+' : ''}{money(row.amount)}</strong></li>)}</ul>}
         </section>
         {summary && <div className="dashboard-columns">
-        <p className="finance-caption">Saldos actuales. Estimado: saldo menos {money(data.forecast.pendingExpenses)} de gastos pendientes del período; sin sumar crédito ni ingresos previstos.</p>
+        <p className="finance-caption">Gastos pendientes del período: {money(data.forecast.pendingExpenses)}.</p>
         <section className="dashboard-section"><header><h2>Cuentas</h2><button className="text-button" onClick={() => navigate('catalogs')}>Gestionar cuentas</button></header>
           {!activeAccounts.length ? <div className="finance-empty"><p>Aún no tienes cuentas activas.</p><button className="secondary-button" onClick={() => navigate('catalogs')}>Crear una cuenta</button></div> : <ul className="dashboard-list">{activeAccounts.map(row => <li key={row.id}><div><strong>{row.name}</strong><span>{row.kind === 'cash' ? 'Efectivo' : 'Cuenta bancaria'}</span></div><strong>{money(row.currentBalance)}</strong></li>)}</ul>}
         </section>

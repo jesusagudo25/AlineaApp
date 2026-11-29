@@ -3,12 +3,14 @@ import { AuthError } from '../auth/api';
 import { accounts, categories, catalogRequest, money, type Account, type Category } from './api';
 import { businessToday, detail, history, validAmount, type History, type Movement } from './transactions-api';
 import { cards, type Card } from './planning-api';
+import { EmptyState, FormSheet, PageHeading } from './ProductUI';
+import { categoryIcon, UiIcon } from './UiIcon';
 
 const kinds = { expense: 'Gasto', income: 'Ingreso', transfer: 'Transferencia', card_payment: 'Pago de tarjeta' };
 type Form = { id?: string; version?: string; requestId: string; kind: Movement['kind']; accountId: string; destinationAccountId: string; categoryId: string; amount: string; date: string; description: string; reason: string };
 type Filters = { from: string; to: string; accountId: string; categoryId: string; kind: string };
 const emptyFilters: Filters = { from: '', to: '', accountId: '', categoryId: '', kind: '' };
-export function TransactionsApp({ onSessionExpired, initialExpense = false }: { onSessionExpired: () => void; initialExpense?: boolean }) {
+export function TransactionsApp({ onSessionExpired, initialExpense = false, onQuick }: { onSessionExpired: () => void; initialExpense?: boolean; onQuick?: (kind: 'expense' | 'income') => void }) {
   const [accountRows, setAccounts] = useState<Account[]>([]), [categoryRows, setCategories] = useState<Category[]>([]);
   const [cardRows, setCards] = useState<Card[]>([]);
   const [data, setData] = useState<History | null>(null), [filters, setFilters] = useState(emptyFilters), [draft, setDraft] = useState(emptyFilters);
@@ -23,7 +25,7 @@ export function TransactionsApp({ onSessionExpired, initialExpense = false }: { 
   useEffect(() => { if (form) first.current?.focus(); }, [form?.id, form !== null]);
   function fail(cause: unknown) {
     if (cause instanceof AuthError && cause.status === 401) { onSessionExpired(); return; }
-    setError(cause instanceof AuthError ? cause.message : 'No se pudo completar la consulta. Reintenta; se conservará la clave para evitar duplicados.');
+    setError(cause instanceof AuthError ? cause.message : 'No se pudo completar la operación. Tus datos se conservan; inténtalo de nuevo.');
   }
   useEffect(() => {
     const controller = new AbortController(); setLoading(true); setError('');
@@ -62,16 +64,17 @@ export function TransactionsApp({ onSessionExpired, initialExpense = false }: { 
     const controller = new AbortController(); request.current = controller; setSaving(true); setError(''); setNotice('');
     try {
       await catalogRequest(`transactions/${selected.transaction.id}/void`, 'POST', { requestId: voidKey, version: selected.transaction.version, reason: voidReason }, controller.signal);
-      if (!controller.signal.aborted) { setSelected(null); setNotice('Movimiento anulado. Su trazabilidad se conserva.'); setRevision(v => v + 1); }
+      if (!controller.signal.aborted) { setSelected(null); setNotice('Movimiento anulado. Conservamos su historial.'); setRevision(v => v + 1); }
     } catch (cause) { if (!controller.signal.aborted) fail(cause); }
     finally { if (!controller.signal.aborted) setSaving(false); }
   }
   const name = (id: string | null) => id === null ? 'Tarjeta de crédito' : accountRows.find(a => a.id === id)?.name ?? 'Cuenta no disponible';
   return <section className="movements" aria-label="Transacciones financieras">
-    <header className="catalog-heading"><h1>Movimientos</h1><div className="catalog-actions"><button className="primary-button" disabled={saving || loading} onClick={() => start()}>Registrar gasto</button><button className="secondary-button" disabled={saving || loading} onClick={() => start('income')}>Nuevo movimiento</button></div></header>
+    <PageHeading title="Actividad" description="Lo que entra, lo que sale y cada detalle."><button className="primary-button" disabled={saving || loading} onClick={() => onQuick ? onQuick('expense') : start()}>Registrar gasto</button><button className="secondary-button" disabled={saving || loading} onClick={() => onQuick ? onQuick('income') : start('income')}>Nuevo ingreso</button><button className="secondary-button" disabled={saving || loading} onClick={() => start('transfer')}>Transferir</button></PageHeading>
     {notice && <p role="status">{notice}</p>}
-    {error && <div role="alert"><p>{error}</p><button className="secondary-button" disabled={saving} onClick={() => setRevision(v => v + 1)}>Actualizar historial</button></div>}
-    {form && <form className="catalog-form" aria-label={form.id ? 'Editar movimiento' : 'Registrar movimiento'} onSubmit={event => void submit(event)} noValidate aria-busy={saving}>
+    {error && !form && !selected && <div role="alert"><p>{error}</p><button className="secondary-button" disabled={saving} onClick={() => setRevision(v => v + 1)}>Actualizar historial</button></div>}
+    {form && <FormSheet title={form.id ? 'Editar movimiento' : kinds[form.kind]} busy={saving} onClose={() => setForm(null)}><form className="catalog-form" aria-label={form.id ? 'Editar movimiento' : 'Registrar movimiento'} onSubmit={event => void submit(event)} noValidate aria-busy={saving}>
+      {error && <p role="alert" className="field-error">{error}</p>}
       <h2>{form.id ? 'Editar movimiento' : 'Registrar movimiento'}</h2>
       <label htmlFor="movement-kind">Tipo de movimiento</label><select ref={first} id="movement-kind" disabled={saving} value={form.kind} onChange={e => change({ kind: e.target.value as Movement['kind'], categoryId: '', destinationAccountId: '' })}>{Object.entries(kinds).filter(([key]) => key !== 'card_payment').map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
       <label htmlFor="movement-account">Cuenta de origen</label><select id="movement-account" required disabled={saving} value={form.accountId} onChange={e => change({ accountId: e.target.value })}><option value="">Selecciona una cuenta</option>{accountRows.filter(a => a.isActive).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
@@ -80,27 +83,27 @@ export function TransactionsApp({ onSessionExpired, initialExpense = false }: { 
       <label htmlFor="movement-date">Fecha del movimiento</label><div className="phone-field"><input id="movement-date" type="date" required disabled={saving} max={businessToday()} min={accountRows.find(a => a.id === form.accountId)?.openingDate} value={form.date} onChange={e => change({ date: e.target.value })} /></div>
       <label htmlFor="movement-description">Descripción</label><div className="phone-field"><input id="movement-description" maxLength={500} disabled={saving} value={form.description} onChange={e => change({ description: e.target.value })} /></div>
       {form.id && <><label htmlFor="movement-reason">Motivo de edición</label><div className="phone-field"><input id="movement-reason" required maxLength={100} disabled={saving} value={form.reason} onChange={e => change({ reason: e.target.value })} /></div></>}
-      <p className="field-hint">Importe positivo y hasta dos decimales. Fecha desde la apertura de ambas cuentas, hasta hoy en Panamá. Las transferencias no son ingresos ni gastos.</p>
+      <p className="field-hint">{form.kind === 'transfer' ? 'Mueve dinero entre tus cuentas sin contar como ingreso o gasto.' : 'Usa hasta dos decimales y una fecha desde la apertura de tu cuenta.'}</p>
       <div className="catalog-actions"><button className="primary-button" disabled={saving} type="submit">{saving ? 'Guardando…' : 'Guardar movimiento'}</button><button className="secondary-button" disabled={saving} type="button" onClick={() => setForm(null)}>Cancelar</button></div>
-    </form>}
-    {!loading && accountRows.length === 0 && <p>Crea una cuenta en Catálogos antes de registrar movimientos. Para ingresos y gastos necesitas también una categoría activa del mismo tipo.</p>}
-    <form className="movement-filters" aria-label="Filtrar movimientos" onSubmit={e => { e.preventDefault(); setFilters({ ...draft }); setPage(1); }}>
+    </form></FormSheet>}
+    {!loading && accountRows.length === 0 && <p className="field-hint">Añade una cuenta desde Ajustes para empezar. Para gastos e ingresos, elige también una categoría.</p>}
+    <details className="compact-options"><summary>Filtrar actividad{Object.values(filters).some(Boolean) ? ' · Filtros activos' : ''}</summary><form className="movement-filters" aria-label="Filtrar movimientos" onSubmit={e => { e.preventDefault(); setFilters({ ...draft }); setPage(1); }}>
       <label>Desde<input type="date" value={draft.from} onChange={e => setDraft({ ...draft, from: e.target.value })} /></label><label>Hasta<input type="date" value={draft.to} onChange={e => setDraft({ ...draft, to: e.target.value })} /></label>
       <label>Filtrar cuenta<select value={draft.accountId} onChange={e => setDraft({ ...draft, accountId: e.target.value })}><option value="">Todas</option>{accountRows.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
       <label>Filtrar tipo<select value={draft.kind} onChange={e => setDraft({ ...draft, kind: e.target.value })}><option value="">Todos</option>{Object.entries(kinds).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
       <label>Filtrar categoría<select value={draft.categoryId} onChange={e => setDraft({ ...draft, categoryId: e.target.value })}><option value="">Todas</option>{categoryRows.map(c => <option key={c.id} value={c.id}>{c.name} · {kinds[c.kind]}</option>)}</select></label>
       <button className="secondary-button" disabled={loading || saving}>Aplicar filtros</button><button type="button" className="secondary-button" disabled={loading || saving} onClick={() => { setDraft(emptyFilters); setFilters(emptyFilters); setPage(1); }}>Limpiar filtros</button>
-    </form>
+    </form></details>
     {loading ? <p role="status">Cargando movimientos…</p> : !error && data && <>
-      <p>Ingresos: {money(data.income)} USD · Gastos: {money(data.expense)} USD. Totales del filtro, sin transferencias ni anulados.</p>
-      {data.items.length === 0 ? <p>No hay movimientos para estos filtros.</p> : <ul className="catalog-list">{data.items.map(row => <li key={row.id}><div><h2>{kinds[row.kind]} · {money(row.amount)} USD {row.isVoided && '· Anulado'}</h2><p>{row.date} · {name(row.accountId)}{row.destinationAccountId && ` → ${name(row.destinationAccountId)}`}</p><p>{row.description || 'Sin descripción'}{row.categoryId && ` · ${categoryRows.find(c => c.id === row.categoryId)?.name ?? 'Categoría'}`}</p></div><button className="secondary-button" disabled={saving} onClick={() => void open(row)} aria-label={`Detalle ${row.description || kinds[row.kind]}`}>Ver detalle</button></li>)}</ul>}
+      <div className="activity-totals"><span>Ingresos del filtro<strong>{money(data.income)}</strong></span><span>Gastos del filtro<strong>{money(data.expense)}</strong></span></div>
+      {data.items.length === 0 ? <EmptyState title="Tu día a día, aquí">No hay movimientos para estos filtros.</EmptyState> : [...new Set(data.items.map(row => row.date))].map(date => <section key={date} aria-label={`Movimientos del ${date}`}><h2 className="activity-date">{date === businessToday() ? 'Hoy' : date}</h2><ul className="activity-list">{data.items.filter(row => row.date === date).map(row => <li key={row.id}><button className="activity-row" disabled={saving} onClick={() => void open(row)} aria-label={`Detalle ${row.description || kinds[row.kind]}`}><span className="list-symbol"><UiIcon name={row.kind === 'transfer' ? 'activity' : categoryIcon(categoryRows.find(c => c.id === row.categoryId)?.name ?? row.description)} /></span><span className="row-copy"><strong>{row.description || kinds[row.kind]}</strong><small>{name(row.accountId)}{row.destinationAccountId && ` → ${name(row.destinationAccountId)}`} · {kinds[row.kind]}{row.isVoided ? ' · Anulado' : ''}</small></span><strong className={row.isVoided ? 'voided' : ''}>{row.kind === 'expense' ? '−' : row.kind === 'income' ? '+' : ''}{money(row.amount)}</strong></button></li>)}</ul></section>)}
       <nav className="catalog-actions" aria-label="Paginación de movimientos"><button className="secondary-button" disabled={page <= 1 || saving} onClick={() => setPage(p => p - 1)}>Anterior</button><span>Página {page} · {data.total} movimientos</span><button className="secondary-button" disabled={page * data.pageSize >= data.total || saving} onClick={() => setPage(p => p + 1)}>Siguiente</button></nav>
     </>}
-    {selected && <section className="catalog-form" aria-label="Detalle del movimiento"><h2>Detalle del movimiento</h2><p>{kinds[selected.transaction.kind]} · {money(selected.transaction.amount)} USD · {selected.transaction.date}</p><p>{selected.transaction.description}</p><p>{selected.transaction.isVoided ? 'Anulado' : 'Vigente'}</p>{selected.transaction.cardId && <p>Tarjeta: {cardRows.find(c => c.id === selected.transaction.cardId)?.name ?? 'No disponible'}</p>}{selected.transaction.commitmentOccurrenceId && <p>Compromiso vinculado: {selected.transaction.commitmentOccurrenceId}</p>}
-      <h3>Trazabilidad</h3><ol>{selected.revisions.map((r, i) => <li key={i}><p>{r.operation === 'create' ? 'Registro' : r.operation === 'edit' ? 'Edición' : 'Anulación'} · {r.reason} · {new Date(r.at).toLocaleString('es-PA', { timeZone: 'America/Panama' })}</p><p>{kinds[r.transaction.kind]} · {money(r.transaction.amount)} USD · {r.transaction.date} · {name(r.transaction.accountId)}{r.transaction.destinationAccountId && ` → ${name(r.transaction.destinationAccountId)}`} · {r.transaction.description}</p></li>)}</ol>
+    {selected && <FormSheet title="Detalle del movimiento" busy={saving} onClose={() => setSelected(null)}><section className="catalog-form" aria-label="Detalle del movimiento">{error && <p role="alert" className="field-error">{error}</p>}<p className="detail-amount">{money(selected.transaction.amount)}</p><h3>{selected.transaction.description || kinds[selected.transaction.kind]}</h3><span className="badge">{selected.transaction.isVoided ? 'Anulado' : kinds[selected.transaction.kind]}</span><dl className="detail-facts"><div><dt>Fecha</dt><dd>{selected.transaction.date}</dd></div><div><dt>Cuenta</dt><dd>{name(selected.transaction.accountId)}</dd></div>{selected.transaction.destinationAccountId && <div><dt>Hacia</dt><dd>{name(selected.transaction.destinationAccountId)}</dd></div>}</dl>{selected.transaction.cardId && <p>Tarjeta: {cardRows.find(c => c.id === selected.transaction.cardId)?.name ?? 'No disponible'}</p>}
+      <details className="compact-options"><summary>Historial de cambios</summary><ol>{selected.revisions.map((r, i) => <li key={i}><p>{r.operation === 'create' ? 'Registro' : r.operation === 'edit' ? 'Edición' : 'Anulación'} · {r.reason} · {new Date(r.at).toLocaleString('es-PA', { timeZone: 'America/Panama' })}</p><p>{kinds[r.transaction.kind]} · {money(r.transaction.amount)} · {r.transaction.date} · {name(r.transaction.accountId)}{r.transaction.destinationAccountId && ` → ${name(r.transaction.destinationAccountId)}`} · {r.transaction.description}</p></li>)}</ol></details>
       {(selected.transaction.cardId || selected.transaction.commitmentOccurrenceId) && <p>Operación vinculada. Para corregirla, anula y registra de nuevo desde Tarjetas o confirma el compromiso pendiente.</p>}
-      {!selected.transaction.isVoided && <>{!selected.transaction.cardId && !selected.transaction.commitmentOccurrenceId && <button className="secondary-button" disabled={saving} onClick={() => start(selected.transaction.kind, selected.transaction)}>Editar movimiento</button>}<form onSubmit={e => void voidMovement(e)}><label htmlFor="void-reason">Motivo de anulación</label><div className="phone-field"><input id="void-reason" maxLength={100} required disabled={saving} value={voidReason} onChange={e => { setVoidReason(e.target.value); setVoidKey(crypto.randomUUID()); }} /></div><button className="secondary-button" disabled={saving}>Confirmar anulación</button><p>La anulación conserva el registro y retira su efecto de los saldos.</p></form></>}
+      {!selected.transaction.isVoided && <>{!selected.transaction.cardId && !selected.transaction.commitmentOccurrenceId && <button className="secondary-button" disabled={saving} onClick={() => start(selected.transaction.kind, selected.transaction)}>Editar movimiento</button>}<details className="compact-options"><summary>Anular movimiento</summary><form onSubmit={e => void voidMovement(e)}><label htmlFor="void-reason">Motivo de anulación</label><div className="phone-field"><input id="void-reason" maxLength={100} required disabled={saving} value={voidReason} onChange={e => { setVoidReason(e.target.value); setVoidKey(crypto.randomUUID()); }} /></div><button className="secondary-button danger-button" disabled={saving}>Confirmar anulación</button><p>El registro se conserva y deja de afectar tu saldo.</p></form></details></>}
       <button className="secondary-button" disabled={saving} onClick={() => setSelected(null)}>Cerrar detalle</button>
-    </section>}
+    </section></FormSheet>}
   </section>;
 }

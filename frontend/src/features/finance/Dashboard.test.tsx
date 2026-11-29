@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthError } from '../auth/api';
-import { Dashboard } from './Dashboard';
+import { Dashboard, localGreeting } from './Dashboard';
 import { CatalogApp } from './CatalogApp';
 import { catalogRequest } from './api';
 vi.mock('./api', async original => ({ ...await original<typeof import('./api')>(), catalogRequest: vi.fn() }));
@@ -11,6 +11,9 @@ const balance = { items: [], actualAvailable: '525.00', pendingExpenses: '20.00'
 function respond(path: string): unknown { return path === 'accounts' || path === 'cards' || path === 'banks' || path === 'categories' ? [] : path.startsWith('transactions?') ? emptyHistory : balance; }
 beforeEach(() => { vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined); api.mockReset(); api.mockImplementation(async path => respond(path)); });
 describe('inicio financiero real', () => {
+  it('saluda según la hora local sin cambiar las fechas financieras', () => {
+    expect(localGreeting(8)).toBe('Hola, buenos días'); expect(localGreeting(15)).toBe('Hola, buenas tardes'); expect(localGreeting(22)).toBe('Hola, buenas noches');
+  });
   it('usa los totales del servidor, sin estimar saldos desde listas vacías', async () => {
     const navigate = vi.fn(); render(<Dashboard onSessionExpired={vi.fn()} navigate={navigate} />);
     expect(screen.getByRole('status')).toHaveTextContent('Cargando'); expect(screen.queryByTestId('dashboard-balance')).not.toBeInTheDocument();
@@ -59,7 +62,7 @@ describe('inicio financiero real', () => {
     expect(api.mock.calls.every(call => call[1] === 'GET')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar registro' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ajustes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Bancos, cuentas y categorías' }));
+    fireEvent.click(screen.getByRole('button', { name: /Cuentas Efectivo/ }));
     expect(await screen.findByRole('heading', { name: 'Cuentas' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Bancos' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Inicio' }));

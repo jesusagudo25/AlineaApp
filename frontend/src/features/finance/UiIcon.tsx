@@ -1,5 +1,7 @@
-type IconName = 'home' | 'activity' | 'summary' | 'settings' | 'user' | 'plus' | 'back' | 'close' | 'wallet' | 'food' | 'cart' | 'car' | 'health' | 'more' | 'note';
+type IconName = 'home' | 'activity' | 'summary' | 'settings' | 'user' | 'plus' | 'back' | 'close' | 'wallet' | 'food' | 'cart' | 'car' | 'health' | 'more' | 'note' | 'bank' | 'tag' | 'card' | 'calendar' | 'chevron' | 'lock' | 'arrow';
 const paths: Record<IconName, string> = {
+  lock: 'M6 10V7a6 6 0 0 1 12 0v3M4 10h16v12H4Zm8 5v3', arrow: 'M4 12h16m-7-7 7 7-7 7',
+  bank: 'M3 9 12 3l9 6ZM5 11v8m7-8v8m7-8v8M3 21h18', tag: 'M3 3h8l10 10-8 8L3 11ZM7 7h.01', card: 'M3 5h18v14H3Zm0 5h18M6 15h3', calendar: 'M4 5h16v16H4Zm0 5h16M8 2v6m8-6v6M8 14h2m4 0h2m-8 4h2', chevron: 'm9 5 7 7-7 7',
   home: 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z', activity: 'M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4',
   summary: 'M4 14h3v7H4Zm7-5h3v12h-3Zm7-6h3v18h-3Z', settings: 'm9 3-1 3-3 1-2 3 2 2v3l2 3 3 1 2 2 3-2 3-1 2-3v-3l2-2-2-3-3-1-1-3Zm0 9a3 3 0 1 0 6 0 3 3 0 0 0-6 0',
   user: 'M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 22v-3a8 8 0 0 1 16 0v3', plus: 'M12 5v14M5 12h14',

@@ -1,0 +1,109 @@
+{
+  "mobileNavigation": [
+    {
+      "module": "Inicio",
+      "overflow": false,
+      "navTop": 765,
+      "lastBottom": 589.53125,
+      "targets": [
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "module": "Actividad",
+      "overflow": false,
+      "navTop": 765,
+      "lastBottom": 735.828125,
+      "targets": [
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "module": "Resumen",
+      "overflow": false,
+      "navTop": 765,
+      "lastBottom": 534.328125,
+      "targets": [
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "module": "Ajustes",
+      "overflow": false,
+      "navTop": 765,
+      "lastBottom": 706.140625,
+      "targets": [
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        },
+        {
+          "width": 88.5,
+          "height": 60
+        }
+      ]
+    }
+  ],
+  "backgroundInert": true,
+  "focusContained": true,
+  "focusRestored": true,
+  "viewportReduced": {
+    "width": 390,
+    "height": 500
+  },
+  "descriptionWithinViewport": true,
+  "reviewUrl": "http://127.0.0.1:5176"
+}

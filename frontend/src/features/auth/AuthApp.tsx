@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Icon } from '../design-preview/Icon';
+import { UiIcon as Icon } from '../finance/UiIcon';
 import { authApi, AuthError, isRecord } from './api';
 import { CatalogApp } from '../finance/CatalogApp';
 
@@ -89,14 +89,13 @@ export function AuthApp() {
 
   if (stage === 'session' && user) return <main className="ui-v2">
     {error && <p className="field-error" role="alert">{error}</p>}
-    <CatalogApp profile={<header className="session-header"><div><h2>Tu perfil</h2><p>{user.name || 'Sesión iniciada'} · <span>•••• {user.phone.slice(-4)}</span></p></div><button className="secondary-button" disabled={busy} onClick={() => void act(async () => { await authApi('/logout', {}); setUser(null); reset(); })}>Cerrar sesión</button></header>} onSessionExpired={() => { setUser(null); reset(); setError('Tu sesión ha vencido. Inicia sesión de nuevo.'); }} />
+    <CatalogApp profile={<header className="session-header"><div><h2>Tu perfil</h2><p>{user.name || 'Mi cuenta'} · <span>•••• {user.phone.slice(-4)}</span></p>{user.email && <p>{user.email}</p>}</div><button className="secondary-button" disabled={busy} onClick={() => void act(async () => { await authApi('/logout', {}); setUser(null); setPurpose('login'); reset(); })}>Cerrar sesión</button></header>} onSessionExpired={() => { setUser(null); setPurpose('login'); reset(); setError('Tu sesión ha vencido. Inicia sesión de nuevo.'); }} />
   </main>;
-  return <main>
+  return <main className="ui-v2 auth-v2"><span className="auth-brand">alinea.</span>
     <section className="access-layout" aria-labelledby="auth-title">
       <div className="access-context">
-        <span className="section-kicker">ALINEAAPP</span>
-        <h1 id="auth-title">Acceso personal</h1>
-        <p>Tu teléfono es tu identificador de acceso.</p>
+        <h1 id="auth-title">Tu dinero, más claro.</h1>
+        <p>Un espacio para entender tus finanzas y seguir con tu día.</p>
         <div className="access-principle"><Icon name="lock" /><div><strong>Un espacio privado</strong><p>Verifica tu teléfono para acceder a tu perfil.</p></div></div>
         {delivery === 'local-test' && <div className="preview-note"><p>Pruebas locales: no se envían SMS reales.</p></div>}
       </div>
@@ -113,7 +112,7 @@ export function AuthApp() {
           {stage === 'phone' && <>
             <label htmlFor="phone">Número de teléfono</label>
             <div className="phone-field"><input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+507 · Tu número" maxLength={40} required value={phone} onChange={event => setPhone(event.target.value)} aria-describedby="phone-hint" disabled={busy} /></div>
-            <p className="field-hint" id="phone-hint">Formato internacional o 8 dígitos para Panamá. El registro está sujeto a autorización.</p>
+            <p className="field-hint" id="phone-hint">Usa tu número internacional o los 8 dígitos de Panamá.</p>
             {delivery === 'unavailable' && <p role="status">El envío SMS no está configurado.</p>}
           </>}
           {stage === 'code' && <>

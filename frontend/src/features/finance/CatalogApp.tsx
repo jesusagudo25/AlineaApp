@@ -7,13 +7,16 @@ import { PlanningApp } from './PlanningApp';
 import { Dashboard, type Destination } from './Dashboard';
 import './experience.css';
 import './ui-v2.css';
+import './product.css';
+import { EmptyState, FormSheet, PageHeading } from './ProductUI';
+import { businessToday } from './transactions-api';
 import { QuickMovement } from './QuickMovement';
 import { UiIcon } from './UiIcon';
 
 type Form = { id: string | null; version?: string; name: string; kind: string; bankId: string; openingBalance: string; openingDate: string; isActive: boolean; confirm: boolean; locked: boolean };
 const titles: Record<Catalog, string> = { banks: 'Bancos', accounts: 'Cuentas', categories: 'Categorías' };
 const singular: Record<Catalog, string> = { banks: 'banco', accounts: 'cuenta', categories: 'categoría' };
-function emptyForm(tab: Catalog): Form { return { id: null, name: '', kind: tab === 'accounts' ? 'cash' : 'expense', bankId: '', openingBalance: '', openingDate: '', isActive: true, confirm: false, locked: false }; }
+function emptyForm(tab: Catalog): Form { return { id: null, name: '', kind: tab === 'accounts' ? 'cash' : 'expense', bankId: '', openingBalance: '', openingDate: businessToday(), isActive: true, confirm: false, locked: false }; }
 
 export function CatalogContent({ onSessionExpired, initialTab = 'accounts' }: { onSessionExpired: () => void; initialTab?: Catalog }) {
   const [tab, setTab] = useState<Catalog>(initialTab);
@@ -80,7 +83,7 @@ export function CatalogContent({ onSessionExpired, initialTab = 'accounts' }: { 
   async function initialize() {
     if (saving) return; setSaving(true); setError(''); setNotice('');
     const controller = new AbortController(); activeRequest.current = controller;
-    try { await catalogRequest('categories/initialize', 'POST', {}, controller.signal); if (!controller.signal.aborted) { setNotice('Categorías iniciales revisadas y añadidas cuando faltaban.'); setRevision(value => value + 1); } }
+    try { await catalogRequest('categories/initialize', 'POST', {}, controller.signal); if (!controller.signal.aborted) { setNotice('Categorías listas para usar.'); setRevision(value => value + 1); } }
     catch (cause) { if (!controller.signal.aborted) fail(cause, false); }
     finally { if (!controller.signal.aborted) setSaving(false); }
   }
@@ -90,10 +93,10 @@ export function CatalogContent({ onSessionExpired, initialTab = 'accounts' }: { 
   return <section className="catalog" aria-label="Gestión financiera">
     <nav className="catalog-nav" aria-label="Catálogos financieros">{(['banks', 'accounts', 'categories'] as Catalog[]).map(item =>
       <button key={item} disabled={saving} aria-current={tab === item ? 'page' : undefined} onClick={() => navigate(item)}>{titles[item]}</button>)}</nav>
-    <header className="catalog-heading"><h1 ref={title} tabIndex={-1}>{titles[tab]}</h1><button className="secondary-button" disabled={saving || loading} onClick={() => { setForm(emptyForm(tab)); setFormError(''); setNotice(''); }}>Añadir {singular[tab]}</button></header>
+    <div ref={element => { if (element) { const heading = element.querySelector('h1'); if (heading) { heading.tabIndex = -1; title.current = heading; } } }}><PageHeading title={titles[tab]} description={tab === 'accounts' ? 'Cada cuenta, en un solo lugar.' : tab === 'banks' ? 'Organiza tus cuentas por banco.' : 'Dale un lugar a cada gasto e ingreso.'}><button className="primary-button" disabled={saving || loading} onClick={() => { setForm(emptyForm(tab)); setFormError(''); setNotice(''); }}>Añadir {singular[tab]}</button></PageHeading></div>
     {notice && <p role="status">{notice}</p>}
     {error && <div role="alert"><p>{error}</p><button disabled={saving} onClick={() => setRevision(value => value + 1)}>Reintentar</button></div>}
-    {form && <form className="catalog-form" onSubmit={event => void submit(event)} noValidate aria-busy={saving} aria-labelledby="catalog-form-title">
+    {form && <FormSheet title={`${form.id ? 'Editar' : 'Añadir'} ${singular[tab]}`} busy={saving} onClose={() => setForm(null)}><form className="catalog-form" onSubmit={event => void submit(event)} noValidate aria-busy={saving} aria-labelledby="catalog-form-title">
       <h2 id="catalog-form-title">{form.id ? 'Editar' : 'Añadir'} {singular[tab]}</h2>
       <label htmlFor="catalog-name">Nombre</label><div className="phone-field"><input ref={input} id="catalog-name" value={form.name} maxLength={100} required disabled={saving} onChange={event => change({ name: event.target.value })} aria-invalid={!!formError} aria-describedby={formError ? 'catalog-form-error' : undefined} /></div>
       {tab !== 'banks' && <><label htmlFor="catalog-kind">Tipo</label><select id="catalog-kind" value={form.kind} disabled={saving || form.locked} onChange={event => change({ kind: event.target.value, bankId: '' })}>
@@ -102,7 +105,7 @@ export function CatalogContent({ onSessionExpired, initialTab = 'accounts' }: { 
       {tab === 'accounts' && <>
         {form.kind === 'bank' && <><label htmlFor="catalog-bank">Banco</label><select id="catalog-bank" required value={form.bankId} disabled={saving || form.locked} onChange={event => change({ bankId: event.target.value })}>
           <option value="">Selecciona un banco</option>{bankRows.filter(bank => bank.isActive || bank.id === form.bankId).map(bank => <option key={bank.id} value={bank.id}>{bank.name}{!bank.isActive ? ' (inactivo)' : ''}</option>)}
-        </select>{!bankRows.some(bank => bank.isActive) && <p>Registra un banco activo en Bancos para asociar una cuenta bancaria.</p>}</>}
+        </select>{!bankRows.some(bank => bank.isActive) && <p>Primero añade tu banco. <button type="button" className="text-button" onClick={() => navigate('banks')}>Ir a Bancos</button></p>}</>}
         <label htmlFor="catalog-balance">Saldo inicial (USD)</label><div className="phone-field"><input id="catalog-balance" inputMode="decimal" type="text" required value={form.openingBalance} disabled={saving || form.locked} onChange={event => change({ openingBalance: event.target.value })} aria-describedby="balance-hint" /></div>
         <p className="field-hint" id="balance-hint">Usa punto decimal y hasta dos decimales. Efectivo no admite saldo negativo.</p>
         <label htmlFor="catalog-date">Fecha de apertura</label><div className="phone-field"><input id="catalog-date" type="date" required value={form.openingDate} disabled={saving || form.locked} onChange={event => change({ openingDate: event.target.value })} /></div>
@@ -111,17 +114,19 @@ export function CatalogContent({ onSessionExpired, initialTab = 'accounts' }: { 
       {form.id && <label className="catalog-check"><input type="checkbox" checked={form.isActive} disabled={saving} onChange={event => change({ isActive: event.target.checked })} />{tab === 'banks' ? 'Banco activo' : tab === 'accounts' ? 'Cuenta activa' : 'Categoría activa'}</label>}
       {formError && <p className="field-error" id="catalog-form-error" role="alert">{formError}</p>}
       <div className="catalog-actions"><button className="primary-button" disabled={saving} type="submit">{saving ? 'Guardando…' : 'Guardar'}</button><button className="secondary-button" disabled={saving} type="button" onClick={() => { setForm(null); title.current?.focus(); }}>Cancelar</button></div>
-    </form>}
+    </form></FormSheet>}
+    {!loading && !error && tab === 'accounts' && !accountRows.length && <div className="setup-card"><span className="list-symbol"><UiIcon name="wallet" /></span><div><h2>Comienza con lo que tienes hoy</h2><p>Añade tu efectivo o una cuenta bancaria. Después elige las categorías que usarás.</p><button className="text-button" onClick={() => navigate('categories')}>Preparar mis categorías</button></div></div>}
+    {!loading && !error && tab === 'categories' && !categoryRows.length && <div className="setup-card"><div><h2>Un comienzo más fácil</h2><p>Puedes añadir las categorías sugeridas o crear las tuyas. Tú decides.</p></div></div>}
     <div className="catalog-tools"><label className="catalog-check"><input type="checkbox" checked={inactive} onChange={event => setInactive(event.target.checked)} />Mostrar inactivos</label>
       {tab === 'categories' && <button className="secondary-button" disabled={saving || loading} onClick={() => void initialize()}>Añadir categorías iniciales</button>}</div>
-    {loading ? <p role="status">Cargando {titles[tab].toLowerCase()}…</p> : error ? null : rows.length === 0 ? <p>No hay {titles[tab].toLowerCase()} {tab === 'banks' ? inactive ? 'registrados' : 'activos' : inactive ? 'registradas' : 'activas'}. Añade {tab === 'banks' ? 'el primero' : 'la primera'} para comenzar.</p> :
+    {loading ? <p role="status">Cargando {titles[tab].toLowerCase()}…</p> : error ? null : rows.length === 0 ? <EmptyState title={`Tus ${titles[tab].toLowerCase()}, a tu manera`}>No hay {titles[tab].toLowerCase()} {tab === 'banks' ? inactive ? 'registrados' : 'activos' : inactive ? 'registradas' : 'activas'}. Añade {tab === 'banks' ? 'el primero' : 'la primera'} para comenzar.</EmptyState> :
       <ul className="catalog-list">{rows.map(row => <li key={row.id}>
-        <div><h2>{row.name}</h2><p>{row.isActive ? 'Activo' : 'Inactivo'}{'kind' in row ? row.kind === 'bank' ? ' · Bancaria' : row.kind === 'cash' ? ' · Efectivo' : row.kind === 'income' ? ' · Ingreso' : ' · Gasto' : ''}{'isInitial' in row && row.isInitial ? ' · Inicial' : ''}</p>
+        <span className="list-symbol"><UiIcon name={tab === 'banks' ? 'bank' : tab === 'accounts' ? 'wallet' : 'tag'} /></span><div><h2>{row.name}</h2><p>{row.isActive ? 'Activo' : 'Inactivo'}{'kind' in row ? row.kind === 'bank' ? ' · Bancaria' : row.kind === 'cash' ? ' · Efectivo' : row.kind === 'income' ? ' · Ingreso' : ' · Gasto' : ''}</p>
           {'bankId' in row && row.bankId && <p>Banco: {bankRows.find(bank => bank.id === row.bankId)?.name ?? 'No disponible'}</p>}
-          {'openingBalance' in row && <dl><div><dt>Saldo inicial</dt><dd>{money(row.openingBalance)} USD</dd></div><div><dt>Saldo actual</dt><dd>{money(row.currentBalance)} USD</dd></div><div><dt>Apertura</dt><dd>{row.openingDate}</dd></div></dl>}
+          {'openingBalance' in row && <><dl><div><dt>Saldo actual</dt><dd>{money(row.currentBalance)}</dd></div></dl><details><summary>Datos de apertura</summary><p>{money(row.openingBalance)} · {row.openingDate}</p></details></>}
         </div><button className="secondary-button" disabled={saving} onClick={() => edit(row)} aria-label={`Editar ${row.name}`}>Editar</button>
       </li>)}</ul>}
-    {tab === 'accounts' && <p className="field-hint">Saldo actual: apertura más ingresos, menos gastos, más transferencias recibidas y menos enviadas. Los movimientos anulados no afectan el saldo.</p>}
+    {tab === 'accounts' && <p className="field-hint">Tu saldo incluye los movimientos confirmados.</p>}
   </section>;
 }
 
@@ -129,22 +134,29 @@ export function CatalogApp({ onSessionExpired, profile }: { onSessionExpired: ()
   const [catalogTab, setCatalogTab] = useState<Catalog>('accounts');
   const [section, setSection] = useState<Destination>('home');
   const [quickExpense, setQuickExpense] = useState(false), [visit, setVisit] = useState(0);
+  const [quickKind, setQuickKind] = useState<'expense' | 'income'>('expense');
   const content = useRef<HTMLDivElement>(null);
   const [notice, setNotice] = useState('');
   const labels = { home: 'Inicio', movements: 'Actividad', summary: 'Resumen', settings: 'Ajustes' } as const;
   const icons = { home: 'home', movements: 'activity', summary: 'summary', settings: 'settings' } as const;
   const active = section === 'catalogs' || section === 'cards' ? 'settings' : section === 'commitments' ? 'summary' : section;
-  function navigate(destination: Destination, quick = false) { setNotice(''); if (destination === 'catalogs') setCatalogTab('accounts'); setQuickExpense(quick); setSection(quick ? 'home' : destination); setVisit(value => value + 1); }
+  function navigate(destination: Destination, quick = false) { setNotice(''); if (destination === 'catalogs') setCatalogTab('accounts'); if (quick) setQuickKind('expense'); setQuickExpense(quick); setSection(quick ? 'home' : destination); setVisit(value => value + 1); }
   useEffect(() => { if (visit) { content.current?.focus(); window.scrollTo({ top: 0 }); } }, [visit]);
   return <div className={`finance-shell shell-v2 ${quickExpense ? 'quick-open' : ''}`}><a className="skip-link" href="#finance-content">Ir al contenido financiero</a>
     {!quickExpense && <header className="v2-brand"><button className="brand-word" onClick={() => navigate('home')} aria-label="alinea. · Inicio">alinea.</button><button className="profile-button" aria-label="Tu perfil y ajustes" onClick={() => navigate('settings')}><UiIcon name="user" /></button></header>}
     {!quickExpense && <nav className="finance-navigation" aria-label="Finanzas">{(Object.keys(labels) as (keyof typeof labels)[]).map(key => <button key={key} aria-current={active === key ? 'page' : undefined} onClick={() => navigate(key)}><UiIcon name={icons[key]} /><span>{labels[key]}</span></button>)}</nav>}
     <div id="finance-content" className="finance-content" ref={content} tabIndex={-1} key={`${section}-${visit}`}>
       {notice && <p className="v2-success" role="status">{notice}</p>}
-      {quickExpense ? <QuickMovement onClose={() => navigate('home')} onSetup={catalog => { navigate('catalogs'); setCatalogTab(catalog); }} onSaved={kind => { setQuickExpense(false); setSection('home'); setVisit(v => v + 1); setNotice(`${kind === 'expense' ? 'Gasto' : 'Ingreso'} guardado.`); }} onSessionExpired={onSessionExpired} />
+      {quickExpense ? <QuickMovement initialKind={quickKind} onClose={() => navigate('home')} onSetup={catalog => { navigate('catalogs'); setCatalogTab(catalog); }} onSaved={kind => { setQuickExpense(false); setSection('home'); setVisit(v => v + 1); setNotice(`${kind === 'expense' ? 'Gasto' : 'Ingreso'} guardado.`); }} onSessionExpired={onSessionExpired} />
         : section === 'home' || section === 'summary' ? <Dashboard summary={section === 'summary'} onSessionExpired={onSessionExpired} navigate={navigate} />
-        : section === 'settings' ? <section className="v2-settings"><h1>Ajustes</h1>{profile}<div className="settings-links">{(['catalogs', 'cards', 'commitments'] as const).map(key => <button className="secondary-button" key={key} onClick={() => navigate(key)}>{key === 'catalogs' ? 'Bancos, cuentas y categorías' : key === 'cards' ? 'Tarjetas' : 'Compromisos'}</button>)}</div></section>
-        : section === 'catalogs' ? <CatalogContent initialTab={catalogTab} onSessionExpired={onSessionExpired} /> : section === 'movements' ? <TransactionsApp onSessionExpired={onSessionExpired} /> : <PlanningApp mode={section} onSessionExpired={onSessionExpired} />}
+        : section === 'settings' ? <section className="v2-settings"><PageHeading title="Ajustes" description="Tu espacio, a tu manera." /><div className="settings-layout">{profile}<div className="settings-links">{([
+          { title: 'Cuentas', description: 'Efectivo y cuentas bancarias', icon: 'wallet', catalog: 'accounts' },
+          { title: 'Bancos', description: 'Dónde guardas tu dinero', icon: 'bank', catalog: 'banks' },
+          { title: 'Categorías', description: 'Organiza gastos e ingresos', icon: 'tag', catalog: 'categories' },
+          { title: 'Tarjetas', description: 'Débito, crédito, compras y pagos', icon: 'card', destination: 'cards' },
+          { title: 'Compromisos', description: 'Lo que tienes previsto', icon: 'calendar', destination: 'commitments' }
+        ] as const).map(row => <button className="settings-row" key={row.title} onClick={() => { if ('catalog' in row) { navigate('catalogs'); setCatalogTab(row.catalog); } else navigate(row.destination); }}><span className="list-symbol"><UiIcon name={row.icon} /></span><span><strong>{row.title}</strong>{' '}<small>{row.description}</small></span><UiIcon name="chevron" /></button>)}</div></div></section>
+        : section === 'catalogs' ? <CatalogContent initialTab={catalogTab} onSessionExpired={onSessionExpired} /> : section === 'movements' ? <TransactionsApp onQuick={kind => { navigate('home', true); setQuickKind(kind); }} onSessionExpired={onSessionExpired} /> : <PlanningApp mode={section} onSessionExpired={onSessionExpired} />}
     </div>
   </div>;
 }

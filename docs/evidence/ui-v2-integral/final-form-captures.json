@@ -1,0 +1,18 @@
+{
+  "screens": [
+    "transferencia-mobile",
+    "movimiento-editar-final-mobile",
+    "movimiento-guardar-mobile",
+    "compromiso-nuevo-mobile",
+    "compromiso-guardar-mobile",
+    "cuenta-editar-mobile",
+    "transferencia-desktop",
+    "movimiento-editar-final-desktop",
+    "movimiento-guardar-desktop",
+    "compromiso-nuevo-desktop",
+    "compromiso-guardar-desktop",
+    "cuenta-editar-desktop"
+  ],
+  "financialWrites": false,
+  "reason": "Form actions stay in document flow; focused fields are not covered."
+}

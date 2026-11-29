@@ -5,9 +5,9 @@ import { cards, type Card } from './planning-api';
 import { businessToday, movement, validAmount } from './transactions-api';
 import { categoryIcon, UiIcon } from './UiIcon';
 
-export function QuickMovement({ onClose, onSaved, onSetup, onSessionExpired }: { onClose: () => void; onSaved: (kind: 'expense' | 'income') => void; onSetup: (catalog: 'accounts' | 'categories') => void; onSessionExpired: () => void }) {
+export function QuickMovement({ onClose, onSaved, onSetup, onSessionExpired, initialKind = 'expense' }: { onClose: () => void; onSaved: (kind: 'expense' | 'income') => void; onSetup: (catalog: 'accounts' | 'categories') => void; onSessionExpired: () => void; initialKind?: 'expense' | 'income' }) {
   const [rows, setRows] = useState<{ accounts: Account[]; categories: Category[]; cards: Card[] } | null>(null);
-  const [kind, setKind] = useState<'expense' | 'income'>('expense'), [amount, setAmount] = useState(''), [categoryId, setCategory] = useState('');
+  const [kind, setKind] = useState<'expense' | 'income'>(initialKind), [amount, setAmount] = useState(''), [categoryId, setCategory] = useState('');
   const [payment, setPayment] = useState(''), [date, setDate] = useState(businessToday), [description, setDescription] = useState('');
   const [all, setAll] = useState(false), [saving, setSaving] = useState(false), [error, setError] = useState(''), [revision, setRevision] = useState(0);
   const key = useRef(crypto.randomUUID()), locked = useRef(false), request = useRef<AbortController | null>(null), heading = useRef<HTMLHeadingElement>(null), errorRef = useRef<HTMLDivElement>(null);
@@ -25,7 +25,7 @@ export function QuickMovement({ onClose, onSaved, onSetup, onSessionExpired }: {
       .then(([a, c, t]) => { if (controller.signal.aborted) return;
         const next = { accounts: accounts(a).filter(r => r.isActive), categories: categories(c).filter(r => r.isActive), cards: cards(t).filter(r => r.isActive) };
         setRows(next);
-        const options = [...next.accounts.map(r => `account:${r.id}`), ...next.cards.filter(r => r.kind === 'credit' || next.accounts.some(a => a.id === r.accountId)).map(r => `card:${r.id}`)];
+        const options = [...next.accounts.map(r => `account:${r.id}`), ...(kind === 'income' ? [] : next.cards.filter(r => r.kind === 'credit' || next.accounts.some(a => a.id === r.accountId)).map(r => `card:${r.id}`))];
         setPayment(current => options.includes(current) ? current : options.length === 1 ? options[0]! : '');
       }).catch((cause: unknown) => { if (!controller.signal.aborted) fail(cause); });
     return () => controller.abort();
