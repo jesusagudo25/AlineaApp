@@ -1,5 +1,9 @@
 # AlineaApp
 
+Alcance vigente 03.2B: [integridad financiera y experiencia de operaciones](docs/contracts/03.2B-INTEGRIDAD.md). Autorizados agregados aditivos, historial/filtro de tarjeta, avisos de pagos similares/sobrepago y UX de anulación sobre el libro existente. Datos sintéticos y PostgreSQL local aislado; preservar 03.2A. Sin migraciones innecesarias ni cambios históricos, producción, secretos, autenticación, Brevo, Cloudflare/Raspberry Pi, ARM64, publicación, commits o pushes. Detenerse tras implementación y validación local.
+
+Alcance vigente 03.2A: [diagnóstico de integridad financiera](docs/contracts/03.2A-DIAGNOSTICO.md). Solo revisión, documentación y pruebas locales con datos sintéticos en PostgreSQL aislado. No acceder a producción ni datos reales, modificar entorno habitual, secretos, autenticación, Passkeys, Brevo o Cloudflare; sin correcciones funcionales, ARM64, paquetes, commits, pushes ni despliegues. [Fase 03](docs/ROADMAP.md): comenzar por 03.2; detenerse al entregar el diagnóstico. 03.2B requiere aprobación explícita.
+
 Alcance vigente 02F.2: [preparación de producción](docs/contracts/02F.2-PREPARACION.md). Preparar y validar artefactos ARM64, proxy de producción, secretos externos, separación de roles y recuperación Linux en entornos aislados. Base nueva autorizada; no trasladar datos ni Passkeys locales. Sin SSH a Raspberry Pi, Cloudflare, despliegues, correos, commits ni pushes. No alterar datos ni configuración del entorno habitual.
 
 Alcance vigente 02F.1: [consolidación autorizada](docs/contracts/02F.1-CONSOLIDACION.md). Se permite actualizar Docker local y aplicar migraciones al entorno habitual únicamente tras respaldo y restauración verificados, conservando todos los datos. Smoke de escritura en base aislada. Sin envíos reales, cambios funcionales, Cloudflare/Raspberry Pi, commits, pushes ni despliegues externos.

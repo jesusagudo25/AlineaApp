@@ -38,7 +38,8 @@ public static class TransactionEndpoints
         group.MapPost("/{id:guid}/void", Void);
     }
     private static async Task<IResult> List(HttpContext http, AlineaDbContext db, CancellationToken ct,
-        DateOnly? from = null, DateOnly? to = null, Guid? accountId = null, string? kind = null, Guid? categoryId = null, int page = 1, int pageSize = 20)
+        DateOnly? from = null, DateOnly? to = null, Guid? accountId = null, string? kind = null, Guid? categoryId = null, int page = 1, int pageSize = 20,
+        Guid? cardId = null, bool? isVoided = null)
     {
         if (page < 1 || page > 1000000 || pageSize is < 1 or > 100 || from > to || kind is not (null or "income" or "expense" or "transfer" or "card_payment")) return Invalid("Filtros o paginación no válidos.");
         var query = db.Transactions.AsNoTracking().Where(x => x.UserId == Owner(http));
@@ -47,11 +48,24 @@ public static class TransactionEndpoints
         if (accountId is not null) query = query.Where(x => x.AccountId == accountId || x.DestinationAccountId == accountId);
         if (kind is not null) query = query.Where(x => x.Kind == kind);
         if (categoryId is not null) query = query.Where(x => x.CategoryId == categoryId);
+        if (cardId is not null) query = query.Where(x => x.CardId == cardId);
+        if (isVoided is not null) query = query.Where(x => x.IsVoided == isVoided);
         var count = await query.CountAsync(ct);
         var income = await query.Where(x => !x.IsVoided && x.Kind == "income").SumAsync(x => x.Amount, ct);
         var expense = await query.Where(x => !x.IsVoided && x.Kind == "expense").SumAsync(x => x.Amount, ct);
+        var live = query.Where(x => !x.IsVoided);
+        var accountExpenses = await live.Where(x => x.Kind == "expense" && x.AccountId != null).SumAsync(x => x.Amount, ct);
+        var creditPurchases = await live.Where(x => x.Kind == "expense" && x.AccountId == null && x.CardId != null).SumAsync(x => x.Amount, ct);
+        var cardPayments = await live.Where(x => x.Kind == "card_payment").SumAsync(x => x.Amount, ct);
+        var transfers = live.Where(x => x.Kind == "transfer");
+        var internalTransfers = await transfers.SumAsync(x => x.Amount, ct);
+        var sent = await transfers.Where(x => accountId == null || x.AccountId == accountId).SumAsync(x => x.Amount, ct);
+        var received = await transfers.Where(x => accountId == null || x.DestinationAccountId == accountId).SumAsync(x => x.Amount, ct);
         var rows = await query.OrderByDescending(x => x.Date).ThenByDescending(x => x.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
-        return Results.Ok(new { items = rows.Select(View), total = count, page, pageSize, income = CatalogRules.Money(income), expense = CatalogRules.Money(expense) });
+        return Results.Ok(new { items = rows.Select(View), total = count, page, pageSize, income = CatalogRules.Money(income), expense = CatalogRules.Money(expense),
+            metrics = new { accountExpenses = CatalogRules.Money(accountExpenses), creditPurchases = CatalogRules.Money(creditPurchases), cardPayments = CatalogRules.Money(cardPayments),
+                outflow = CatalogRules.Money(accountExpenses + cardPayments), internalTransfers = CatalogRules.Money(internalTransfers),
+                transfersSent = CatalogRules.Money(sent), transfersReceived = CatalogRules.Money(received) } });
     }
     internal static string Hash(string operation, object body) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(operation + JsonSerializer.Serialize(body, Json))));
     internal static async Task<IResult?> Replay(AlineaDbContext db, string owner, Guid key, string hash, CancellationToken ct)

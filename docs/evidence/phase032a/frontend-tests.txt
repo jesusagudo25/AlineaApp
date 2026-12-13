@@ -1,0 +1,11 @@
+Command (frontend): npm.cmd test -- --run src/features/finance/PlanningApp.test.tsx src/features/finance/TransactionsApp.test.tsx src/features/finance/Dashboard.test.tsx
+
+ RUN  v5.1.0 D:/ActiveDirectory/Projects/AlineaApp/frontend
+
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
+   Start at  19:46:59
+   Duration  33.41s (environment 78%, setup 17%, tests 3%, transform 1%)
+
+Exit code: 0
+Clock above is tool output; report business date is 2026-12-12, America/Panama.

@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "finalBalance": "775.00",
+  "consumption": "145.00",
+  "outflow": "225.00",
+  "debt": "220.00",
+  "pageErrors": [],
+  "visualMetrics": {
+    "buttonHeight": 52,
+    "buttonBackground": "rgb(3, 81, 171)",
+    "buttonText": "rgb(255, 255, 255)",
+    "warningBackground": "rgb(255, 248, 229)",
+    "warningText": "rgb(92, 65, 0)"
+  },
+  "viewport": "390x844 + 320x740"
+}

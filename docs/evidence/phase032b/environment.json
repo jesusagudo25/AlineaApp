@@ -1,0 +1,21 @@
+{
+  "syntheticOnly": true,
+  "dockerStarted": false,
+  "runDirectory": ".local\\phase032b\\runs\\dfcd079f-9ab3-4f17-b254-0831953364b2",
+  "port": 55433,
+  "apiPort": 5086,
+  "webPort": 5178,
+  "checks": {
+    "frontend-tests": 0,
+    "typecheck": 0,
+    "frontend-build": 0,
+    "synthetic-authorization-1": 0,
+    "synthetic-authorization-2": 0,
+    "integrated-tests": 0
+  },
+  "reusedChecks": {
+    "backend-tests": 0,
+    "sourceRunDirectory": ".local\\phase032b\\runs\\cf82f7d6-7790-495b-a0a9-b9c98e06046e"
+  },
+  "postgresStopped": true
+}

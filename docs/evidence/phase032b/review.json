@@ -1,0 +1,29 @@
+{
+  "localMarkdownLinksChecked": 77,
+  "brokenLinks": [],
+  "unexpectedPhoneFileCount": 0,
+  "restrictedTrackedChanges": [],
+  "newMigrationCount": 0,
+  "contrastRatios": {
+    "paymentButton": 7.58,
+    "warningText": 8.96,
+    "mutedOnWhite": 4.88
+  },
+  "visualReview": "References and final payment/history/summary/home captures inspected; hover corrected once.",
+  "sourceHashes": {
+    "backend/Alinea.Api/Features/Finance/PlanningEndpoints.cs": "dff230def80a135660b73e2ef948f70c4a92d8092f46193f59cbf6a53fb2f798",
+    "backend/Alinea.Api/Features/Finance/TransactionEndpoints.cs": "9c4c40b8003274983b226551b8a315b4a9719cbbc10b2dc7d60bb86b338cf7d7",
+    "frontend/src/features/finance/Dashboard.tsx": "5037c23a9e1b6d8262ff7c9164e8d1895d6205d4f40d65119acb8ebf078d10d4",
+    "frontend/src/features/finance/PlanningApp.tsx": "79e76c971f4e83cb4650a7f6f51de791047396703c922d0727b199bb7d02ea3f",
+    "frontend/src/features/finance/TransactionsApp.tsx": "0940805398c03113659d890d70ab2e3f5e7876a7de3318dc619ca6689309c9e9",
+    "frontend/src/features/finance/planning-api.ts": "beb8930d4f8e38e957ec20d4e1c4a4efabbb43a6e11eea96a6ebed72a47558c8",
+    "frontend/src/features/finance/product.css": "2534522fc7893c03b3d367cd90f2c81b2545f0e82b93fc4fd4d05cba73ad74dd",
+    "frontend/src/features/finance/transactions-api.ts": "e3bd662b468d7672366cabbadff62f54f4a57e29c5872d21d31b0f0876c6fc72",
+    "frontend/src/features/finance/FlowBreakdown.tsx": "f750b240ab5d9bde21bedcaed4639d5e8d573a45f2efbd0b7e4a78bf2df3ada0",
+    "frontend/src/features/finance/Operations.test.tsx": "16b456cfd15f888742a44fc4c50348e37e1212194953d186f63bfa417c40da84",
+    "frontend/e2e/operations.spec.ts": "13bca549e449993287d856dc821dd66545238ce345be0dc7b48e63df4013c5e8",
+    "frontend/playwright.operations.config.ts": "94af7ba5aee1989027fce24e82b64d39bfdcf2560a5d907e8ece6673a79c9b72",
+    "infra/verify-operation-experience.cjs": "c803f3c9b8108895a251d51e3576d586c73077a89549c658f12d7c31195bfdf4",
+    "tests/Alinea.Api.Tests/OperationExperienceTests.cs": "03416f926d12c203597dfa098270171a85048ccd496dad98778e64a559a35b6c"
+  }
+}

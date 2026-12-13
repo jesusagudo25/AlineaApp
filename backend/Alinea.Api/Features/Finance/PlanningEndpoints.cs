@@ -37,6 +37,7 @@ public static class PlanningEndpoints
             await db.Cards.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.UserId == Owner(http), ct) is { } row ? Results.Ok(await CardView(db, row, ct)) : Results.NotFound());
         group.MapPost("/cards", (CardInput input, HttpContext http, AlineaDbContext db, TimeProvider clock, CancellationToken ct) => SaveCard(null, input, http, db, clock, ct));
         group.MapPut("/cards/{id:guid}", (Guid id, CardInput input, HttpContext http, AlineaDbContext db, TimeProvider clock, CancellationToken ct) => SaveCard(id, input, http, db, clock, ct));
+        group.MapGet("/cards/{id:guid}/payment-review", ReviewPayment);
         group.MapGet("/commitments", async (HttpContext http, AlineaDbContext db, CancellationToken ct) => Results.Ok((await db.Commitments.AsNoTracking().Where(x => x.UserId == Owner(http)).OrderBy(x => x.Name).ToListAsync(ct)).Select(PlanView)));
         group.MapGet("/commitments/{id:guid}", async (Guid id, HttpContext http, AlineaDbContext db, CancellationToken ct) =>
             await db.Commitments.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.UserId == Owner(http), ct) is { } row ? Results.Ok(PlanView(row)) : Results.NotFound());
@@ -44,6 +45,25 @@ public static class PlanningEndpoints
         group.MapPut("/commitments/{id:guid}", (Guid id, CommitmentInput input, HttpContext http, AlineaDbContext db, TimeProvider clock, CancellationToken ct) => SavePlan(id, input, http, db, clock, ct));
         group.MapGet("/commitments/pending", Pending);
         group.MapPost("/commitments/{id:guid}/confirm", Confirm);
+    }
+    private static async Task<IResult> ReviewPayment(Guid id, Guid accountId, decimal amount, DateOnly date, HttpContext http, AlineaDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        var owner = Owner(http);
+        var card = await db.Cards.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.UserId == owner, ct);
+        if (card is null) return Results.NotFound();
+        var account = await db.Accounts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == accountId && x.UserId == owner, ct);
+        if (card.Kind != "credit" || !card.IsActive || account is null || !account.IsActive || !PlanningRules.Money(amount)
+            || date == default || date > PlanningRules.Today(clock) || date < card.OpeningDate || date < account.OpeningDate) return Invalid();
+        var debt = card.InitialDebt + await db.Transactions.Where(x => x.UserId == owner && x.CardId == id && !x.IsVoided).SumAsync(x => x.Kind == "expense" ? x.Amount : -x.Amount, ct);
+        var balance = await TransactionEndpoints.Balance(db, account, ct);
+        var similar = db.Transactions.AsNoTracking().Where(x => x.UserId == owner && !x.IsVoided && x.Kind == "card_payment" && x.CardId == id && x.AccountId == accountId && x.Amount == amount && x.Date == date);
+        var total = await similar.CountAsync(ct);
+        var rows = await similar.OrderByDescending(x => x.Date).ThenByDescending(x => x.Id).Take(5)
+            .Select(x => new { x.Id, x.Date, x.Description, amount = CatalogRules.Money(x.Amount) }).ToListAsync(ct);
+        return Results.Ok(new { amount = CatalogRules.Money(amount), date, cardId = id, accountId,
+            accountBalanceAfterPayment = CatalogRules.Money(balance - amount), debtAfterPayment = CatalogRules.Money(debt - amount),
+            availableCreditAfterPayment = CatalogRules.Money(card.CreditLimit - debt + amount),
+            isOverpayment = amount > debt, leavesAccountNegative = amount > balance, similarPaymentCount = total, similarPayments = rows });
     }
     private static async Task<IResult> SaveCard(Guid? id, CardInput input, HttpContext http, AlineaDbContext db, TimeProvider clock, CancellationToken ct)
     {

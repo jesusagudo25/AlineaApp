@@ -1,6 +1,9 @@
 import { isRecord } from '../auth/api';
 export type Movement = { id: string; version: string; kind: 'income' | 'expense' | 'transfer' | 'card_payment'; accountId: string | null; cardId?: string | null; commitmentOccurrenceId?: string | null; destinationAccountId: string | null; categoryId: string | null; amount: string; date: string; description: string; isVoided: boolean };
-export type History = { items: Movement[]; total: number; page: number; pageSize: number; income: string; expense: string };
+export type Metrics = { accountExpenses: string; creditPurchases: string; cardPayments: string; outflow: string; internalTransfers: string; transfersSent: string; transfersReceived: string };
+export type History = { items: Movement[]; total: number; page: number; pageSize: number; income: string; expense: string; metrics?: Metrics };
+export type MovementFilters = { from: string; to: string; accountId: string; categoryId: string; kind: string; cardId: string; isVoided: string };
+export const movementSign = (row: Movement) => row.kind === 'expense' || row.kind === 'card_payment' ? '−' : row.kind === 'income' ? '+' : '';
 export function movement(value: unknown): Movement {
   if (!isRecord(value) || typeof value.id !== 'string' || typeof value.version !== 'string' || !['income', 'expense', 'transfer', 'card_payment'].includes(String(value.kind))
     || !(value.accountId === null || typeof value.accountId === 'string') || !(value.cardId == null || typeof value.cardId === 'string') || !(value.commitmentOccurrenceId == null || typeof value.commitmentOccurrenceId === 'string') || !(value.destinationAccountId === null || typeof value.destinationAccountId === 'string')
@@ -12,7 +15,13 @@ export function history(value: unknown): History {
   if (!isRecord(value) || !Array.isArray(value.items) || typeof value.total !== 'number' || !Number.isSafeInteger(value.total) || value.total < 0
     || typeof value.page !== 'number' || typeof value.pageSize !== 'number' || typeof value.income !== 'string' || !/^\d+\.\d{2}$/.test(value.income)
     || typeof value.expense !== 'string' || !/^\d+\.\d{2}$/.test(value.expense)) throw new Error('Historial recibido no válido.');
-  return { items: value.items.map(movement), total: value.total, page: value.page, pageSize: value.pageSize, income: value.income, expense: value.expense };
+  let metrics: Metrics | undefined;
+  if (value.metrics !== undefined) {
+    const raw = value.metrics;
+    if (!isRecord(raw) || !['accountExpenses', 'creditPurchases', 'cardPayments', 'outflow', 'internalTransfers', 'transfersSent', 'transfersReceived'].every(key => typeof raw[key] === 'string' && /^\d+\.\d{2}$/.test(raw[key] as string))) throw new Error('Totales financieros recibidos no válidos.');
+    metrics = raw as Metrics;
+  }
+  return { items: value.items.map(movement), total: value.total, page: value.page, pageSize: value.pageSize, income: value.income, expense: value.expense, metrics };
 }
 export function detail(value: unknown) {
   if (!isRecord(value) || !Array.isArray(value.revisions)) throw new Error('Detalle recibido no válido.');

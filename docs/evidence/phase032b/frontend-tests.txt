@@ -1,0 +1,15 @@
+
+ RUN  v5.1.0 D:/ActiveDirectory/Projects/AlineaApp/frontend
+
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+
+ Test Files  16 passed (16)
+      Tests  72 passed (72)
+   Start at  20:16:01
+   Duration  17.96s (environment 63%, tests 16%, setup 15%, transform 4%, import 2%, worker 1%)
+
+Environment  jsdom was created 16 times · 20.18s total, 63% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

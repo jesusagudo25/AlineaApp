@@ -57,6 +57,16 @@
 .ui-v2 .movement-filters label { font-size: 12px; color: var(--muted); display: grid; gap: 8px; min-width: 0; }
 .ui-v2 .activity-totals { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 16px 0; color: var(--muted); font-size: 13px; }
 .ui-v2 .activity-totals strong { display: block; color: var(--ink); font-size: 20px; margin-top: 6px; }
+.ui-v2 .flow-breakdown { display: grid; gap: 12px; margin: 16px 0; }
+.ui-v2 .flow-breakdown > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.ui-v2 .flow-breakdown dt { color: var(--muted); font-size: 13px; }
+.ui-v2 .flow-breakdown dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-v2 .operation-warning { padding: 16px; border: 1px solid #e5bb57; border-radius: 12px; background: #fff8e5; color: #5c4100; }
+.ui-v2 .operation-warning .catalog-check { align-items: flex-start; }
+.ui-v2 .payment-review { border-top: 1px solid var(--line); padding-top: 16px; }
+.ui-v2 .payment-review .operation-warning + .operation-warning { margin-top: 12px; }
+.ui-v2 .card-operation-form .primary-button:hover:not(:disabled), .ui-v2 .card-operation-form .primary-button:active:not(:disabled) { background: var(--primary-dark); }
+.ui-v2 .card-operation-form .primary-button:disabled { background: var(--neutral); color: var(--muted); border-color: var(--line); }
 .ui-v2 .activity-date { font-size: 13px; color: var(--muted); margin: 24px 0 8px; font-weight: 600; }
 .ui-v2 .activity-list { background: white; border: 1px solid var(--line); border-radius: 16px; list-style: none; padding: 0 16px; margin: 0; }
 .ui-v2 .activity-list li + li { border-top: 1px solid var(--line); }

@@ -1,0 +1,132 @@
+{
+  "synthetic": true,
+  "outflowIsDiagnosticProjection": true,
+  "checkpoints": [
+    {
+      "step": "Aperturas y pendiente de 25",
+      "expected": {
+        "balance": "1000.00",
+        "debt": "300.00",
+        "credit": "700.00",
+        "expense": "0.00",
+        "outflow": "0.00",
+        "estimate": "975.00",
+        "total": 0
+      },
+      "actual": {
+        "balance": "1000.00",
+        "debt": "300.00",
+        "credit": "700.00",
+        "expense": "0.00",
+        "outflow": "0.00",
+        "estimate": "975.00",
+        "total": 0
+      }
+    },
+    {
+      "step": "Compra de 120",
+      "expected": {
+        "balance": "1000.00",
+        "debt": "420.00",
+        "credit": "580.00",
+        "expense": "120.00",
+        "outflow": "0.00",
+        "estimate": "975.00",
+        "total": 1
+      },
+      "actual": {
+        "balance": "1000.00",
+        "debt": "420.00",
+        "credit": "580.00",
+        "expense": "120.00",
+        "outflow": "0.00",
+        "estimate": "975.00",
+        "total": 1
+      }
+    },
+    {
+      "step": "Primer pago de 100",
+      "expected": {
+        "balance": "900.00",
+        "debt": "320.00",
+        "credit": "680.00",
+        "expense": "120.00",
+        "outflow": "100.00",
+        "estimate": "875.00",
+        "total": 2
+      },
+      "actual": {
+        "balance": "900.00",
+        "debt": "320.00",
+        "credit": "680.00",
+        "expense": "120.00",
+        "outflow": "100.00",
+        "estimate": "875.00",
+        "total": 2
+      }
+    },
+    {
+      "step": "Segundo pago de 50",
+      "expected": {
+        "balance": "850.00",
+        "debt": "270.00",
+        "credit": "730.00",
+        "expense": "120.00",
+        "outflow": "150.00",
+        "estimate": "825.00",
+        "total": 3
+      },
+      "actual": {
+        "balance": "850.00",
+        "debt": "270.00",
+        "credit": "730.00",
+        "expense": "120.00",
+        "outflow": "150.00",
+        "estimate": "825.00",
+        "total": 3
+      }
+    },
+    {
+      "step": "Anular primer pago",
+      "expected": {
+        "balance": "950.00",
+        "debt": "370.00",
+        "credit": "630.00",
+        "expense": "120.00",
+        "outflow": "50.00",
+        "estimate": "925.00",
+        "total": 3
+      },
+      "actual": {
+        "balance": "950.00",
+        "debt": "370.00",
+        "credit": "630.00",
+        "expense": "120.00",
+        "outflow": "50.00",
+        "estimate": "925.00",
+        "total": 3
+      }
+    },
+    {
+      "step": "Anular segundo pago",
+      "expected": {
+        "balance": "1000.00",
+        "debt": "420.00",
+        "credit": "580.00",
+        "expense": "120.00",
+        "outflow": "0.00",
+        "estimate": "975.00",
+        "total": 3
+      },
+      "actual": {
+        "balance": "1000.00",
+        "debt": "420.00",
+        "credit": "580.00",
+        "expense": "120.00",
+        "outflow": "0.00",
+        "estimate": "975.00",
+        "total": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+﻿{
+    "checkedPorts":  [
+                         55433,
+                         5086,
+                         5178
+                     ],
+    "listenersAfterCompletion":  0
+}

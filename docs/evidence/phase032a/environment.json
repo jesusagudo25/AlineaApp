@@ -1,0 +1,11 @@
+﻿{
+    "syntheticOnly":  true,
+    "isolatedCluster":  true,
+    "dockerStarted":  false,
+    "port":  55432,
+    "runDirectory":  ".local\\phase032a\\runs\\fe35860780c84b6e9e980fcbfbdcfb06",
+    "testExit":  0,
+    "postgresStopExit":  0,
+    "sdk":  "10.0.404",
+    "postgres":  "postgres (PostgreSQL) 18.7"
+}
