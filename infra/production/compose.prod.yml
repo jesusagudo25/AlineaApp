@@ -1,0 +1,168 @@
+name: ${COMPOSE_PROJECT_NAME:-alinea-prod}
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: '3' }
+x-api-env: &api-env
+  ASPNETCORE_ENVIRONMENT: Production
+  ASPNETCORE_URLS: http://+:8080
+  AllowedHosts: ${PUBLIC_HOST:?Set PUBLIC_HOST};127.0.0.1
+  Auth__AllowInsecureLocalHttp: 'false'
+  Auth__OtpChannel: Email
+  Auth__DataProtectionPath: /app/keys
+  Auth__KnownProxies__0: ${WEB_FRONTEND_IP:?Set WEB_FRONTEND_IP}
+  WebAuthn__Enabled: 'true'
+  WebAuthn__RpId: ${PUBLIC_HOST}
+  WebAuthn__Origins__0: https://${PUBLIC_HOST}
+  Email__Provider: Brevo
+  Email__SendingEnabled: ${BREVO_EMAIL_SENDING_ENABLED:-false}
+  Email__SenderEmail: no-reply@agudobotcloud.tech
+  Email__SenderName: AlineaApp
+  Email__LogoUrl: ${BREVO_EMAIL_LOGO_URL:-}
+  Email__SecurityIllustrationUrl: ${BREVO_EMAIL_SECURITY_ILLUSTRATION_URL:-}
+  Sms__Provider: Disabled
+  Sms__Brevo__SendingEnabled: 'false'
+  Database__ApplyMigrationsOnStartup: 'false'
+services:
+  alinea-postgres:
+    pull_policy: never
+    image: ${POSTGRES_IMAGE:?Load versioned image}
+    platform: linux/arm64
+    environment:
+      POSTGRES_DB: alinea
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [postgres_admin_password, postgres_owner_password, postgres_app_password]
+    command: [postgres, -c, shared_buffers=128MB, -c, max_connections=30, -c, work_mem=4MB, -c, maintenance_work_mem=64MB, -c, log_statement=none, -c, log_min_error_statement=panic]
+    volumes: [postgres_data:/var/lib/postgresql]
+    networks: [data]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    shm_size: 128m
+    logging: *logging
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      # initdb's temporary server accepts Unix-socket connections before bootstrap finishes.
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U postgres -d alinea']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+  alinea-api:
+    pull_policy: never
+    image: ${API_IMAGE:?Load versioned image}
+    platform: linux/arm64
+    environment: *api-env
+    secrets:
+      - source: api_connection
+        target: Database__ConnectionString
+      - source: otp_key
+        target: Auth__OtpKey
+      - source: brevo_key
+        target: Email__ApiKey
+    volumes: [auth_keys:/app/keys]
+    networks:
+      web: { ipv4_address: '${WEB_API_IP:?Set WEB_API_IP}' }
+      data: {}
+    depends_on:
+      alinea-postgres: { condition: service_healthy }
+    read_only: true
+    tmpfs: ['/tmp:size=64m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    stop_grace_period: 45s
+    logging: *logging
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, timeout, '20', bash, /usr/local/bin/alinea-probe]
+      interval: 15s
+      timeout: 25s
+      retries: 10
+      start_period: 60s
+  alinea-frontend:
+    pull_policy: never
+    image: ${FRONTEND_IMAGE:?Load versioned image}
+    platform: linux/arm64
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST}
+      CLOUDFLARED_IP: ${CLOUDFLARED_IP:?Inspect existing cloudflared IP}
+    networks:
+      web: { ipv4_address: '${WEB_FRONTEND_IP}' }
+      lab_net: { aliases: [alinea-frontend] }
+    depends_on:
+      alinea-api: { condition: service_healthy }
+    read_only: true
+    tmpfs: ['/tmp:size=16m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    cpus: 0.5
+    pids_limit: 32
+    logging: *logging
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:8080/nginx-health]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  admin:
+    image: ${API_IMAGE}
+    pull_policy: never
+    platform: linux/arm64
+    profiles: [ops]
+    command: [--probe]
+    environment: *api-env
+    secrets:
+      - source: api_connection
+        target: Database__ConnectionString
+      - source: otp_key
+        target: Auth__OtpKey
+      - source: brevo_key
+        target: Email__ApiKey
+    networks: [data]
+    volumes: [auth_keys:/app/keys]
+    mem_limit: 512m
+    logging: *logging
+    restart: 'no'
+  migrate:
+    pull_policy: never
+    image: ${API_IMAGE}
+    platform: linux/arm64
+    profiles: [ops]
+    command: [--migrate]
+    environment: *api-env
+    secrets:
+      - source: owner_connection
+        target: Database__ConnectionString
+      - source: otp_key
+        target: Auth__OtpKey
+      - source: brevo_key
+        target: Email__ApiKey
+    networks: [data]
+    volumes: [auth_keys:/app/keys]
+    mem_limit: 512m
+    logging: *logging
+    restart: 'no'
+secrets:
+  postgres_admin_password: { file: ./secrets/postgres_admin_password }
+  postgres_owner_password: { file: ./secrets/postgres_owner_password }
+  postgres_app_password: { file: ./secrets/postgres_app_password }
+  api_connection: { file: ./secrets/api_connection }
+  owner_connection: { file: ./secrets/owner_connection }
+  otp_key: { file: ./secrets/otp_key }
+  brevo_key: { file: ./secrets/brevo_key }
+networks:
+  lab_net:
+    external: true
+    name: ${LAB_NETWORK:-lab_net}
+  web:
+    ipam: { config: [{ subnet: '${WEB_SUBNET:?Choose unused subnet}' }] }
+  data: { internal: true }
+volumes:
+  postgres_data: {}
+  auth_keys: {}

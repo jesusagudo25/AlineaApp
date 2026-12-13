@@ -20,6 +20,8 @@ if (args.Contains("--probe"))
 
 string[] localCommands = ["--migrate", "--allow-phone", "--revoke-phone", "--disable-user", "--enable-user", "--associate-email", "--unlink-email"];
 var builder = WebApplication.CreateBuilder(args.Where(x => !localCommands.Contains(x)).ToArray());
+// Production mounts individual configuration files; values never enter image/Compose env.
+builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 16 * 1024);
 builder.Logging.ClearProviders();
 builder.Logging.AddJsonConsole();

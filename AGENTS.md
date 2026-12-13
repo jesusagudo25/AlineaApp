@@ -1,5 +1,7 @@
 # AlineaApp
 
+Alcance vigente 02F.2: [preparación de producción](docs/contracts/02F.2-PREPARACION.md). Preparar y validar artefactos ARM64, proxy de producción, secretos externos, separación de roles y recuperación Linux en entornos aislados. Base nueva autorizada; no trasladar datos ni Passkeys locales. Sin SSH a Raspberry Pi, Cloudflare, despliegues, correos, commits ni pushes. No alterar datos ni configuración del entorno habitual.
+
 Alcance vigente 02F.1: [consolidación autorizada](docs/contracts/02F.1-CONSOLIDACION.md). Se permite actualizar Docker local y aplicar migraciones al entorno habitual únicamente tras respaldo y restauración verificados, conservando todos los datos. Smoke de escritura en base aislada. Sin envíos reales, cambios funcionales, Cloudflare/Raspberry Pi, commits, pushes ni despliegues externos.
 
 Alcance vigente PWA V1: [contrato](docs/contracts/PWA-V1.md). Instalación con identidad oficial, caché exclusivamente estática pública versionada, soporte de áreas seguras y teclado e instalación en Ajustes. Conservar autenticación y finanzas. Sin operaciones offline, push ni despliegues. Esta autorización posterior permite manifest y Service Worker sin ampliar los demás alcances.

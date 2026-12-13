@@ -1,0 +1,9 @@
+{
+  "imageLayersScanned": 35,
+  "imageEntriesScanned": 17829,
+  "knownLocalAndSyntheticSecretMatches": 0,
+  "privateFiles": 0,
+  "packageChecksumsVerified": true,
+  "release": "02f2-833efc608f39-r1",
+  "noProductionSecretsGeneratedInPackage": true
+}

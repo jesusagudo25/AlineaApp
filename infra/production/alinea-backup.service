@@ -1,0 +1,8 @@
+[Unit]
+Description=Alinea encrypted backup with required external copy
+Requires=docker.service
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/lab-server/apps/alinea/scripts/alinea.sh backup --require-external
+UMask=0077

@@ -1,0 +1,32 @@
+{
+  "restore": {
+    "project": "alinea-restore-02f2-final",
+    "encryptedBackup": true,
+    "secondVolumeChecksumVerified": true,
+    "allTablesAndDataProtectionKeysMatch": true,
+    "healthy": true,
+    "noProductionNetwork": true,
+    "existingTargetRefused": true
+  },
+  "update": {
+    "verified": true,
+    "backupAndCheckpoint": true,
+    "migrationsControlled": true,
+    "sevenMigrationsPreserved": true,
+    "tableAndKeyHashesUnchanged": true,
+    "fromFrontendTag": "02f2-9d85761d2d6f",
+    "toFrontendTag": "02f2-833efc608f39",
+    "scope": "Procedure/tag transition using identical application bytes; no new business or schema version"
+  },
+  "rollback": {
+    "verified": true,
+    "previousFrontendTagRestored": true,
+    "noDatabaseDowngrade": true,
+    "schemaMismatchRefusedBeforeStopping": true,
+    "tableAndKeyHashesUnchanged": true
+  },
+  "mailSendingEnabled": false,
+  "physicalPiTested": false,
+  "externalBackup": "Separate named Docker volume simulates independent mount; real off-host destination pending 02F.3",
+  "fixedDefect": "PostgreSQL readiness uses TCP to exclude initdb temporary Unix-socket server"
+}

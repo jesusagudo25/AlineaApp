@@ -17,5 +17,7 @@
 **/playwright-report
 backups
 .local
+artifacts
+**/secrets
 docs
 .agents

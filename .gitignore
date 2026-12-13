@@ -22,6 +22,8 @@
 backups/
 volumes/
 .local/
+artifacts/
+**/secrets/
 .aws/
 *.dump
 .pgpass
