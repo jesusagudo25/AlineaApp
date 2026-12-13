@@ -26,3 +26,9 @@ Plan registrado el 2026-12-12, America/Panama. El propietario reporta uso produc
 | 03.8 | IA generativa opcional | Planificada; depende de reglas fiables, privacidad, consentimiento y contrato de proveedor/costos. Sin autoridad para modificar saldos. |
 
 Las autorizaciones 03.2A/03.2B no implementan las demás fases ni habilitan IA, notificaciones, reservas o automatizaciones. No se consultan datos productivos; no hay cambios de Cloudflare/Raspberry Pi, despliegues, paquetes ARM64, commits ni pushes. La validación se limita a datos sintéticos locales y pruebas proporcionales al riesgo.
+
+## 03.R1 — Preparación de actualización
+
+Versión `03r1-20261212-01`: consolida 03.2A/03.2B, 03.1 y 03.5/03.6 mediante el mecanismo ARM64 de 02F.2. [Informe](03.R1-RESULTADOS.md), [manual para el propietario](03.R1-ACTUALIZACION.md) y [contrato](contracts/03.R1-PREPARACION.md). Incluye el parche mínimo de seguridad Identity/runtime 10.0.16 autorizado posteriormente. Ensayo sintético ARM64 emulado, respaldo/restauración aislada y conservación verificados; única migración nueva CategoryAppearance. El estado histórico anterior se conserva: esta autorización posterior permite el paquete y un commit local, sin push.
+
+Preparación local; no instalada en producción. Raspberry Pi física, OTP/Passkey del propietario, espacio/almacenamiento externo reales y apertura final quedan para la instalación manual del propietario. No se iniciaron 03.3, 03.4, 03.7 ni 03.8.

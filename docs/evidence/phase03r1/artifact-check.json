@@ -1,0 +1,9 @@
+{
+  "imageLayersScanned": 35,
+  "imageEntriesScanned": 17822,
+  "knownLocalAndSyntheticSecretMatches": 0,
+  "privateFiles": 0,
+  "packageChecksumsVerified": true,
+  "release": "03r1-20261212-01",
+  "noProductionSecretsGeneratedInPackage": true
+}

@@ -79,7 +79,12 @@ start_app() {
   compose --profile ops run --rm -T migrate
   grants
   [[ $(psql_admin -Atc 'SELECT "Valor" FROM "CONFIG_GENERAL" WHERE "Clave"='\''ACCESO_PROTEGIDO'\'';') == YES ]] || die 'Protected access is not YES'
-  compose up -d --wait --wait-timeout 300 alinea-api alinea-frontend
+  if [[ ${1:-} == --hold-frontend ]]; then
+    compose up -d --wait --wait-timeout 300 alinea-api
+    echo 'Frontend remains stopped for operator validation; no public traffic reopened.'
+  else
+    compose up -d --wait --wait-timeout 300 alinea-api alinea-frontend
+  fi
   echo 'Stack healthy. No tunnel/DNS changes and no email sent.'
 }
 backup() (
@@ -198,6 +203,7 @@ case ${1:-help} in
       restore) restore "${2:?}" "${3:?}" "${4:?}" "${5:?}" ;;
       rollback) rollback "${2:?}" ;;
       update)
+        [[ -z ${3:-} || ${3:-} == --hold-frontend ]] || die 'Only --hold-frontend is supported after the release path'
         release=$(realpath -- "${2:?Release directory required}")
         load_images "$release"
         next_postgres=$(sed -n 's/^POSTGRES_IMAGE=//p' "$release/images.env")
@@ -218,7 +224,7 @@ case ${1:-help} in
           set_env "$key" "$value"
         done <"$release/images.env"
         set_env BREVO_EMAIL_SENDING_ENABLED false
-        start_app
+        start_app "${3:-}"
         echo "Checkpoint: $checkpoint. Retain old images and backup; no volumes removed." ;;
       allow-phone|associate-email|revoke-phone|disable-user|enable-user|unlink-email)
         read -r -s -p 'Phone E.164 (hidden): ' phone; echo >&2
@@ -229,6 +235,6 @@ case ${1:-help} in
         printf '%s\n%s\n' "$phone" "$email" | compose --profile ops run --rm --no-deps -T --entrypoint sh admin -c 'IFS= read -r ALINEA_ADMIN_PHONE; IFS= read -r ALINEA_ADMIN_EMAIL; export ALINEA_ADMIN_PHONE ALINEA_ADMIN_EMAIL; exec dotnet Alinea.Api.dll "$1"' sh "--$1"
         unset phone email ;;
       status) compose ps ;;
-      *) die 'Commands: install, set-brevo-key, load-images RELEASE, start, status, allow-phone, associate-email, backup [--require-external], restore ARCHIVE IDENTITY NEW_PROJECT SUBNET_PREFIX, update RELEASE, rollback CHECKPOINT' ;;
+      *) die 'Commands: install, set-brevo-key, load-images RELEASE, start, status, allow-phone, associate-email, backup [--require-external], restore ARCHIVE IDENTITY NEW_PROJECT SUBNET_PREFIX, update RELEASE [--hold-frontend], rollback CHECKPOINT' ;;
     esac ;;
 esac

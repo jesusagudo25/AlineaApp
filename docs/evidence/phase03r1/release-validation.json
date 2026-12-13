@@ -1,0 +1,37 @@
+{
+  "images": [
+    {
+      "image": "alinea-api:03r1-20261212-01",
+      "id": "sha256:61d86f4a109fff187d7f9e58c70721a1e7b4fbd025911a4e4ef9267af8fd53ac",
+      "os": "linux",
+      "architecture": "arm64"
+    },
+    {
+      "image": "alinea-frontend:03r1-20261212-01",
+      "id": "sha256:60132f61c6277d1eaa7a0717ce2e896f7a2c61810d963ad96af019dc845be9af",
+      "os": "linux",
+      "architecture": "arm64"
+    },
+    {
+      "image": "alinea-postgres:02f2-833efc608f39",
+      "id": "sha256:0d4b396d7c26852cbf448d7719f8a073d73507043c6403ff2207f86ecd1ef71a",
+      "os": "linux",
+      "architecture": "arm64"
+    }
+  ],
+  "runtimes": [
+    "Microsoft.AspNetCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]",
+    "Microsoft.NETCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.NETCore.App]"
+  ],
+  "composeConfigQuiet": true,
+  "operationScriptBashSyntax": true,
+  "manualBashBlocksParsed": 8,
+  "categoryAppearanceColumns": [
+    "ColorKey|YES|character varying|30|",
+    "IconKey|YES|character varying|30|"
+  ],
+  "postgresTarReusedSha256": "87cbd2dac16e77bd530f63ffc7a47eacfae5eb17d94a6f873cfdc43248cb8b33",
+  "apiPublishLockedRestore": true,
+  "frontendTypecheckAndBuild": true,
+  "arm64Execution": "Docker Desktop emulation; physical Pi not accessed"
+}

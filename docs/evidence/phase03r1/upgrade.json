@@ -1,0 +1,41 @@
+{
+  "syntheticOnly": true,
+  "previousImages": "02f2-833efc608f39",
+  "newVersion": "03r1-20261212-01",
+  "emulatedArm64": true,
+  "physicalPiTested": false,
+  "previousMigrations": [
+    "20261111023309_InitialConfiguration",
+    "20261111035915_Authentication",
+    "20261122221226_FinancialCatalogs",
+    "20261122224023_FinancialTransactions",
+    "20261123001813_CardsAndCommitments",
+    "20261129153613_EmailOtp",
+    "20261129185523_Passkeys"
+  ],
+  "currentMigrations": [
+    "20261111023309_InitialConfiguration",
+    "20261111035915_Authentication",
+    "20261122221226_FinancialCatalogs",
+    "20261122224023_FinancialTransactions",
+    "20261123001813_CardsAndCommitments",
+    "20261129153613_EmailOtp",
+    "20261129185523_Passkeys",
+    "20261213015733_CategoryAppearance"
+  ],
+  "allOriginalRowsAndRelationshipsPreserved": true,
+  "dataProtectionKeysPreserved": true,
+  "passkeyRecordPreserved": true,
+  "legacyCategoryFallback": true,
+  "encryptedBackupAndSeparateVolumeChecksum": true,
+  "preUpdateRestoreVerified": true,
+  "rollbackSchemaMismatchRefusedBeforeStopping": true,
+  "postgresImageReused": true,
+  "healthy": true,
+  "productionNetworkAttached": false,
+  "externalBackup": "Separate local named volume simulates external destination; not an off-host storage test",
+  "previousApiStartedAndReadyOnExpandedSchema": true,
+  "previousApiCompatibilityScope": "Actual old ARM64 API startup/readiness and original row/key hashes; not a full old financial CRUD or physical Passkey test. Existing rollback still refuses differing migration history.",
+  "newApiRestoredAfterCompatibilityProbe": true,
+  "frontendHeldForOperatorValidation": true
+}

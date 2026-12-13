@@ -1,0 +1,58 @@
+{
+  "knownImageTag": "02f2-833efc608f39",
+  "tagIsGitCommit": false,
+  "manifest": "artifacts/02f2-833efc608f39-r1/IMAGE-SOURCE-SHA256SUMS",
+  "closestCommits": [
+    {
+      "commit": "022e18d34391ff2f713997616c9efe21dc7b64ab",
+      "matches": 139,
+      "total": 144
+    },
+    {
+      "commit": "5a64a56ceb53a2e76319ed1484ea6e2423e16162",
+      "matches": 131,
+      "total": 144
+    },
+    {
+      "commit": "bacb9dc7e665a0e6cf9fd316f632bb508dfa899a",
+      "matches": 124,
+      "total": 144
+    }
+  ],
+  "currentSourceCommit": "dfa57c542b068c5f73c278ad685ab9500d7658f6",
+  "changedImageInputs": [
+    "backend/Alinea.Api/Features/Finance/CatalogEndpoints.cs",
+    "backend/Alinea.Api/Features/Finance/CatalogModels.cs",
+    "backend/Alinea.Api/Features/Finance/PlanningEndpoints.cs",
+    "backend/Alinea.Api/Features/Finance/TransactionEndpoints.cs",
+    "backend/Alinea.Api/Infrastructure/Migrations/AlineaDbContextModelSnapshot.cs",
+    "frontend/src/features/finance/api.ts",
+    "frontend/src/features/finance/CatalogApp.test.tsx",
+    "frontend/src/features/finance/CatalogApp.tsx",
+    "frontend/src/features/finance/Dashboard.test.tsx",
+    "frontend/src/features/finance/Dashboard.tsx",
+    "frontend/src/features/finance/planning-api.ts",
+    "frontend/src/features/finance/PlanningApp.test.tsx",
+    "frontend/src/features/finance/PlanningApp.tsx",
+    "frontend/src/features/finance/product.css",
+    "frontend/src/features/finance/ProductUI.tsx",
+    "frontend/src/features/finance/QuickMovement.tsx",
+    "frontend/src/features/finance/transactions-api.ts",
+    "frontend/src/features/finance/TransactionsApp.test.tsx",
+    "frontend/src/features/finance/TransactionsApp.tsx",
+    "frontend/src/features/finance/UiIcon.tsx",
+    "infra/production/Build-Release.ps1",
+    "infra/production/compose.prod.yml"
+  ],
+  "productionStateVerified": false,
+  "imageSourceManifestHash": "833efc608f39f0a536df9fde8b6fc74761864216a80ad8046c8b4522fb9b74fd",
+  "tagMatchesSourceFingerprint": true,
+  "closestCommitDifferences": [
+    "backend/Alinea.Api/Features/Auth/EmailSender.cs",
+    "backend/Alinea.Api/Infrastructure/AlineaDbContext.cs",
+    "backend/Alinea.Api/Infrastructure/Migrations/20261122224023_FinancialTransactions.cs",
+    "backend/Alinea.Api/Infrastructure/Migrations/20261122224023_FinancialTransactions.Designer.cs",
+    "infra/production/compose.prod.yml"
+  ],
+  "historicalMigrationsUnchanged": true
+}
