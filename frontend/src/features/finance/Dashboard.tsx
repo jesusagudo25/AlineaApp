@@ -1,12 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AuthError } from '../auth/api';
-import { accounts, catalogRequest, money, type Account } from './api';
+import { accounts, banks, catalogRequest, type Bank, type Account } from './api';
 import { cards, forecast, debtPresentation, type Card, type Forecast } from './planning-api';
 import { businessToday, history, movementSign, type History } from './transactions-api';
 import { categoryIcon, UiIcon } from './UiIcon';
+import { PrivateAmount, PrivacyToggle } from './Privacy';
+import { accountReference } from './account-reference';
 import { FlowBreakdown } from './FlowBreakdown';
 
-type Snapshot = { accounts: Account[]; cards: Card[]; period: History; recent: History; forecast: Forecast; upcoming: Forecast };
+type Snapshot = { banks: Bank[]; accounts: Account[]; cards: Card[]; period: History; recent: History; forecast: Forecast; upcoming: Forecast };
 export type Destination = 'home' | 'movements' | 'catalogs' | 'cards' | 'commitments' | 'summary' | 'settings';
 const kinds = { expense: 'Gasto', income: 'Ingreso', transfer: 'Transferencia', card_payment: 'Pago de tarjeta' };
 export function localGreeting(hour = new Date().getHours()) { return hour < 12 ? 'Hola, buenos días' : hour < 19 ? 'Hola, buenas tardes' : 'Hola, buenas noches'; }
@@ -26,9 +28,9 @@ export function Dashboard({ onSessionExpired, navigate, summary = false }: { onS
       catalogRequest('accounts', 'GET', undefined, controller.signal), catalogRequest('cards', 'GET', undefined, controller.signal),
       catalogRequest(`transactions?${query}&pageSize=5`, 'GET', undefined, controller.signal), catalogRequest('transactions?pageSize=5', 'GET', undefined, controller.signal),
       catalogRequest(`commitments/pending?${query}`, 'GET', undefined, controller.signal),
-      catalogRequest(`commitments/pending?from=${today}&to=${nextMonth(today)}`, 'GET', undefined, controller.signal)
-    ]).then(([a, c, p, r, f, u]) => {
-      if (!controller.signal.aborted) setData({ accounts: accounts(a), cards: cards(c), period: history(p), recent: history(r), forecast: forecast(f), upcoming: forecast(u) });
+      catalogRequest(`commitments/pending?from=${today}&to=${nextMonth(today)}`, 'GET', undefined, controller.signal), catalogRequest('banks', 'GET', undefined, controller.signal)
+    ]).then(([a, c, p, r, f, u, b]) => {
+      if (!controller.signal.aborted) setData({ banks: banks(b), accounts: accounts(a), cards: cards(c), period: history(p), recent: history(r), forecast: forecast(f), upcoming: forecast(u) });
     }).catch((cause: unknown) => {
       if (controller.signal.aborted) return;
       if (cause instanceof AuthError && cause.status === 401) { onSessionExpired(); return; }
@@ -53,25 +55,25 @@ export function Dashboard({ onSessionExpired, navigate, summary = false }: { onS
     {error && <div className="finance-error" role="alert"><p>{error}</p><button className="secondary-button" onClick={() => setRevision(value => value + 1)}>Reintentar</button></div>}
     {!loading && data && <>
       <div className="home-top">
-        <section className="balance-card"><h2>Saldo de tus cuentas <span>USD</span></h2><p className="balance-amount" data-testid="dashboard-balance">{money(data.forecast.actualAvailable)}</p><div className="balance-totals"><div><span>Ingresos del {summary ? 'período' : 'mes'}</span><strong data-testid="dashboard-income">{money(data.period.income)}</strong></div><div><span>Consumo del {summary ? 'período' : 'mes'}</span><strong data-testid="dashboard-expense">{money(data.period.expense)}</strong></div></div><div className="balance-estimate"><span>Disponible estimado</span><strong data-testid="dashboard-estimate">{money(data.forecast.estimatedAvailable)}</strong></div><small className="balance-explanation">Saldo menos gastos pendientes del {summary ? 'período' : 'mes'}. Sin sumar crédito.</small></section>
+        <section className="balance-card"><PrivacyToggle className="balance-privacy" /><h2>Saldo de tus cuentas <span>USD</span></h2><p className="balance-amount" data-testid="dashboard-balance"><PrivateAmount value={data.forecast.actualAvailable} /></p><div className="balance-totals"><div><span>Ingresos del {summary ? 'período' : 'mes'}</span><strong data-testid="dashboard-income"><PrivateAmount value={data.period.income} /></strong></div><div><span>Consumo del {summary ? 'período' : 'mes'}</span><strong data-testid="dashboard-expense"><PrivateAmount value={data.period.expense} /></strong></div></div><div className="balance-estimate"><span>Disponible estimado</span><strong data-testid="dashboard-estimate"><PrivateAmount value={data.forecast.estimatedAvailable} /></strong></div><small className="balance-explanation">Saldo menos gastos pendientes del {summary ? 'período' : 'mes'}. Sin sumar crédito.</small></section>
         <button className="home-expense" onClick={() => navigate('movements', true)}><UiIcon name="plus" />Registrar gasto</button>
       </div>
       {!activeAccounts.length && <div className="home-empty"><h2>Tu primera cuenta, tu punto de partida</h2><p>Aún no tienes cuentas activas. Añade una para registrar tu primer gasto.</p><button className="text-button" onClick={() => navigate('catalogs')}>Crear una cuenta</button></div>}
       <div className="home-content">
         <section className="recent-movements"><header><h2>Movimientos</h2><button className="text-button" onClick={() => navigate('movements')}>Ver todos</button></header>
-          {!data.recent.items.length ? <p className="finance-empty">Todavía no hay movimientos. Tu próximo gasto aparecerá aquí.</p> : <ul>{data.recent.items.map(row => <li key={row.id}><span className={`movement-icon ${categoryIcon(row.description)}`}><UiIcon name={categoryIcon(row.description)} /></span><div><strong>{row.description || kinds[row.kind]}</strong><span>{row.date === businessToday() ? 'Hoy' : row.date}{row.kind === 'card_payment' ? ' · Pago de tarjeta' : ''}{row.isVoided ? ' · Anulado' : ''}</span></div><strong className={row.isVoided ? 'voided-amount' : ''}>{movementSign(row)}{money(row.amount)}</strong></li>)}</ul>}
+          {!data.recent.items.length ? <p className="finance-empty">Todavía no hay movimientos. Tu próximo gasto aparecerá aquí.</p> : <ul>{data.recent.items.map(row => <li key={row.id}><span className={`movement-icon ${categoryIcon(row.description)}`}><UiIcon name={categoryIcon(row.description)} /></span><div><strong>{row.description || kinds[row.kind]}</strong><span>{row.date === businessToday() ? 'Hoy' : row.date}{row.kind === 'card_payment' ? ' · Pago de tarjeta' : ''}{row.isVoided ? ' · Anulado' : ''}</span></div><strong className={row.isVoided ? 'voided-amount' : ''}><PrivateAmount value={row.amount} prefix={movementSign(row)} /></strong></li>)}</ul>}
         </section>
         {summary && <div className="dashboard-columns">
-        {data.period.metrics && <section className="dashboard-section" aria-label="Flujo de dinero del período"><h2>Salidas de dinero</h2><p className="detail-amount" data-testid="dashboard-outflow">{money(data.period.metrics.outflow)}</p><FlowBreakdown metrics={data.period.metrics} /></section>}
-        <p className="finance-caption">Gastos pendientes del período: {money(data.forecast.pendingExpenses)}.</p>
+        {data.period.metrics && <section className="dashboard-section" aria-label="Flujo de dinero del período"><h2>Salidas de dinero</h2><p className="detail-amount" data-testid="dashboard-outflow"><PrivateAmount value={data.period.metrics.outflow} /></p><FlowBreakdown metrics={data.period.metrics} /></section>}
+        <p className="finance-caption">Gastos pendientes del período: <PrivateAmount value={data.forecast.pendingExpenses} />.</p>
         <section className="dashboard-section"><header><h2>Cuentas</h2><button className="text-button" onClick={() => navigate('catalogs')}>Gestionar cuentas</button></header>
-          {!activeAccounts.length ? <div className="finance-empty"><p>Aún no tienes cuentas activas.</p><button className="secondary-button" onClick={() => navigate('catalogs')}>Crear una cuenta</button></div> : <ul className="dashboard-list">{activeAccounts.map(row => <li key={row.id}><div><strong>{row.name}</strong><span>{row.kind === 'cash' ? 'Efectivo' : 'Cuenta bancaria'}</span></div><strong>{money(row.currentBalance)}</strong></li>)}</ul>}
+          {!activeAccounts.length ? <div className="finance-empty"><p>Aún no tienes cuentas activas.</p><button className="secondary-button" onClick={() => navigate('catalogs')}>Crear una cuenta</button></div> : <ul className="dashboard-list">{activeAccounts.map(row => <li key={row.id}><div><strong>{accountReference(row, data.banks, data.accounts)}</strong><span>{row.kind === 'cash' ? 'Efectivo' : 'Cuenta bancaria'}</span></div><strong><PrivateAmount value={row.currentBalance} /></strong></li>)}</ul>}
         </section>
         <section className="dashboard-section"><header><h2>Tarjetas</h2><button className="text-button" onClick={() => navigate('cards')}>Gestionar tarjetas</button></header>
-          {!activeCards.length ? <p className="finance-empty">No tienes tarjetas activas.</p> : <ul className="dashboard-list">{activeCards.map(row => <li key={row.id}><div><strong>{row.name}</strong><span>{row.kind === 'debit' ? 'Débito · Saldo en la cuenta vinculada' : `${debtPresentation(row.currentDebt!).label}: ${money(debtPresentation(row.currentDebt!).amount)}`}</span></div>{row.availableCredit !== null && <div className="amount-label"><strong>{money(row.availableCredit)}</strong><span>Crédito disponible</span></div>}</li>)}</ul>}
+          {!activeCards.length ? <p className="finance-empty">No tienes tarjetas activas.</p> : <ul className="dashboard-list">{activeCards.map(row => <li key={row.id}><div><strong>{row.name}</strong><span>{row.kind === 'debit' ? 'Débito · Saldo en la cuenta vinculada' : <>{debtPresentation(row.currentDebt!).label}: <PrivateAmount value={debtPresentation(row.currentDebt!).amount} /></>}</span></div>{row.availableCredit !== null && <div className="amount-label"><strong><PrivateAmount value={row.availableCredit} /></strong><span>Crédito disponible</span></div>}</li>)}</ul>}
         </section>
         <section className="dashboard-section"><header><h2>Próximos compromisos</h2><button className="text-button" onClick={() => navigate('commitments')}>Ver compromisos</button></header><p className="finance-caption">Pendientes desde hoy, próximos 30 días. No son movimientos reales.</p>
-          {!data.upcoming.items.length ? <p className="finance-empty">No hay compromisos pendientes en los próximos 30 días.</p> : <ul className="dashboard-list">{data.upcoming.items.slice(0, 5).map(row => <li key={`${row.commitmentId}-${row.dueDate}`}><div><strong>{row.concept}</strong><span>{row.dueDate} · {row.kind === 'expense' ? 'Gasto previsto' : 'Ingreso previsto'}</span></div><strong>{money(row.amount)}</strong></li>)}</ul>}
+          {!data.upcoming.items.length ? <p className="finance-empty">No hay compromisos pendientes en los próximos 30 días.</p> : <ul className="dashboard-list">{data.upcoming.items.slice(0, 5).map(row => <li key={`${row.commitmentId}-${row.dueDate}`}><div><strong>{row.concept}</strong><span>{row.dueDate} · {row.kind === 'expense' ? 'Gasto previsto' : 'Ingreso previsto'}</span></div><strong><PrivateAmount value={row.amount} /></strong></li>)}</ul>}
         </section>
       </div>}
       </div>

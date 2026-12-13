@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AuthError } from '../auth/api';
-import { accounts, banks, categories, catalogRequest, money, type Account, type Bank, type Catalog, type Category } from './api';
+import { accounts, banks, categories, catalogRequest, type Account, type Bank, type Catalog, type Category } from './api';
 import './catalog.css';
 import { TransactionsApp } from './TransactionsApp';
 import { PlanningApp } from './PlanningApp';
@@ -13,6 +13,8 @@ import { businessToday } from './transactions-api';
 import { QuickMovement } from './QuickMovement';
 import { UiIcon } from './UiIcon';
 import { Brand } from '../../components/Brand';
+import { PrivacyProvider, PrivateAmount } from './Privacy';
+import { accountReference } from './account-reference';
 import { InstallApp } from '../../pwa/Pwa';
 
 type Form = { id: string | null; version?: string; name: string; kind: string; bankId: string; openingBalance: string; openingDate: string; isActive: boolean; confirm: boolean; locked: boolean };
@@ -95,7 +97,7 @@ export function CatalogContent({ onSessionExpired, initialTab = 'accounts' }: { 
   return <section className="catalog" aria-label="Gestión financiera">
     <nav className="catalog-nav" aria-label="Catálogos financieros">{(['banks', 'accounts', 'categories'] as Catalog[]).map(item =>
       <button key={item} disabled={saving} aria-current={tab === item ? 'page' : undefined} onClick={() => navigate(item)}>{titles[item]}</button>)}</nav>
-    <div ref={element => { if (element) { const heading = element.querySelector('h1'); if (heading) { heading.tabIndex = -1; title.current = heading; } } }}><PageHeading title={titles[tab]} description={tab === 'accounts' ? 'Cada cuenta, en un solo lugar.' : tab === 'banks' ? 'Organiza tus cuentas por banco.' : 'Dale un lugar a cada gasto e ingreso.'}><button className="primary-button" disabled={saving || loading} onClick={() => { setForm(emptyForm(tab)); setFormError(''); setNotice(''); }}>Añadir {singular[tab]}</button></PageHeading></div>
+    <div ref={element => { if (element) { const heading = element.querySelector('h1'); if (heading) { heading.tabIndex = -1; title.current = heading; } } }}><PageHeading privacyControl title={titles[tab]} description={tab === 'accounts' ? 'Cada cuenta, en un solo lugar.' : tab === 'banks' ? 'Organiza tus cuentas por banco.' : 'Dale un lugar a cada gasto e ingreso.'}><button className="primary-button" disabled={saving || loading} onClick={() => { setForm(emptyForm(tab)); setFormError(''); setNotice(''); }}>Añadir {singular[tab]}</button></PageHeading></div>
     {notice && <p role="status">{notice}</p>}
     {error && <div role="alert"><p>{error}</p><button disabled={saving} onClick={() => setRevision(value => value + 1)}>Reintentar</button></div>}
     {form && <FormSheet title={`${form.id ? 'Editar' : 'Añadir'} ${singular[tab]}`} busy={saving} onClose={() => setForm(null)}><form className="catalog-form" onSubmit={event => void submit(event)} noValidate aria-busy={saving} aria-labelledby="catalog-form-title">
@@ -123,16 +125,19 @@ export function CatalogContent({ onSessionExpired, initialTab = 'accounts' }: { 
       {tab === 'categories' && <button className="secondary-button" disabled={saving || loading} onClick={() => void initialize()}>Añadir categorías iniciales</button>}</div>
     {loading ? <p role="status">Cargando {titles[tab].toLowerCase()}…</p> : error ? null : rows.length === 0 ? <EmptyState title={`Tus ${titles[tab].toLowerCase()}, a tu manera`}>No hay {titles[tab].toLowerCase()} {tab === 'banks' ? inactive ? 'registrados' : 'activos' : inactive ? 'registradas' : 'activas'}. Añade {tab === 'banks' ? 'el primero' : 'la primera'} para comenzar.</EmptyState> :
       <ul className="catalog-list">{rows.map(row => <li key={row.id}>
-        <span className="list-symbol"><UiIcon name={tab === 'banks' ? 'bank' : tab === 'accounts' ? 'wallet' : 'tag'} /></span><div><h2>{row.name}</h2><p>{row.isActive ? 'Activo' : 'Inactivo'}{'kind' in row ? row.kind === 'bank' ? ' · Bancaria' : row.kind === 'cash' ? ' · Efectivo' : row.kind === 'income' ? ' · Ingreso' : ' · Gasto' : ''}</p>
+        <span className="list-symbol"><UiIcon name={tab === 'banks' ? 'bank' : tab === 'accounts' ? 'wallet' : 'tag'} /></span><div><h2>{'openingBalance' in row ? accountReference(row, bankRows, accountRows) : row.name}</h2><p>{row.isActive ? 'Activo' : 'Inactivo'}{'kind' in row ? row.kind === 'bank' ? ' · Bancaria' : row.kind === 'cash' ? ' · Efectivo' : row.kind === 'income' ? ' · Ingreso' : ' · Gasto' : ''}</p>
           {'bankId' in row && row.bankId && <p>Banco: {bankRows.find(bank => bank.id === row.bankId)?.name ?? 'No disponible'}</p>}
-          {'openingBalance' in row && <><dl><div><dt>Saldo actual</dt><dd>{money(row.currentBalance)}</dd></div></dl><details><summary>Datos de apertura</summary><p>{money(row.openingBalance)} · {row.openingDate}</p></details></>}
-        </div><button className="secondary-button" disabled={saving} onClick={() => edit(row)} aria-label={`Editar ${row.name}`}>Editar</button>
+          {'openingBalance' in row && <><dl><div><dt>Saldo actual</dt><dd><PrivateAmount value={row.currentBalance} /></dd></div></dl><details><summary>Datos de apertura</summary><p><PrivateAmount value={row.openingBalance} /> · {row.openingDate}</p></details></>}
+        </div><button className="secondary-button" disabled={saving} onClick={() => edit(row)} aria-label={`Editar ${'openingBalance' in row ? accountReference(row, bankRows, accountRows) : row.name}`}>Editar</button>
       </li>)}</ul>}
     {tab === 'accounts' && <p className="field-hint">Tu saldo incluye los movimientos confirmados.</p>}
   </section>;
 }
 
-export function CatalogApp({ onSessionExpired, profile }: { onSessionExpired: () => void; profile?: ReactNode }) {
+export function CatalogApp(props: { onSessionExpired: () => void; profile?: ReactNode }) {
+  return <PrivacyProvider><FinanceShell {...props} /></PrivacyProvider>;
+}
+function FinanceShell({ onSessionExpired, profile }: { onSessionExpired: () => void; profile?: ReactNode }) {
   const [catalogTab, setCatalogTab] = useState<Catalog>('accounts');
   const [section, setSection] = useState<Destination>('home');
   const [quickExpense, setQuickExpense] = useState(false), [visit, setVisit] = useState(0);

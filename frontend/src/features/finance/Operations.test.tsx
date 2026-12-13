@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithVisibleAmounts as render } from './privacy-test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { catalogRequest } from './api';
 import { PlanningApp } from './PlanningApp';
@@ -15,7 +16,7 @@ const metrics = { accountExpenses: '20.00', creditPurchases: '120.00', cardPayme
 const ledger = { items: [], total: 0, page: 1, pageSize: 10, income: '200.00', expense: '140.00', metrics };
 const review = { amount: '100.00', date: '2026-12-12', cardId: 'card', accountId: 'account', accountBalanceAfterPayment: '-10.00', debtAfterPayment: '-80.00', availableCreditAfterPayment: '1080.00', isOverpayment: true, leavesAccountNegative: true, similarPaymentCount: 1, similarPayments: [{ id: 'previous', amount: '100.00', date: '2026-12-12', description: 'Pago anterior' }] };
 function respond(path: string): unknown {
-  return path === 'accounts' ? [account] : path === 'cards' ? [card] : path === 'categories' ? [] : path.includes('payment-review?') ? review : path.startsWith('transactions?') ? ledger : { items: [], actualAvailable: '900.00', pendingExpenses: '0.00', estimatedAvailable: '900.00' };
+  return path === 'banks' ? [] : path === 'accounts' ? [account] : path === 'cards' ? [card] : path === 'categories' ? [] : path.includes('payment-review?') ? review : path.startsWith('transactions?') ? ledger : { items: [], actualAvailable: '900.00', pendingExpenses: '0.00', estimatedAvailable: '900.00' };
 }
 beforeEach(() => { api.mockReset(); api.mockImplementation(async path => respond(path)); });
 
@@ -79,9 +80,9 @@ it('explica la reversión de pago antes de anular y refresca al confirmar', asyn
   api.mockImplementation(async path => path === 'transactions/payment' ? { transaction: payment, revisions: [] } : path.startsWith('transactions?') ? { ...ledger, items: [payment], total: 1 } : respond(path));
   const changed = vi.fn(); render(<TransactionsApp onSessionExpired={vi.fn()} onChanged={changed} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Detalle Pago prueba' }));
-  expect(await screen.findByText(/La deuda de la tarjeta aumentará/)).toHaveTextContent('$100.00 volverán al saldo de Cuenta');
+  fireEvent.click(await screen.findByText('Anular movimiento')); expect(await screen.findByText(/La deuda de la tarjeta aumentará/)).toHaveTextContent('$100.00 volverán al saldo de Cuenta');
   expect(screen.queryByRole('button', { name: 'Editar movimiento' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByText('Anular movimiento')); fireEvent.change(screen.getByLabelText('Motivo de anulación'), { target: { value: 'Duplicado de ensayo' } });
+  fireEvent.change(screen.getByLabelText('Motivo de anulación'), { target: { value: 'Duplicado de ensayo' } });
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar anulación' })); await waitFor(() => expect(changed).toHaveBeenCalledTimes(1));
 });
 

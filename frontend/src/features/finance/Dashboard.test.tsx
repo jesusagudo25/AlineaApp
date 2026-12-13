@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithVisibleAmounts as render } from './privacy-test-utils';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthError } from '../auth/api';
 import { Dashboard, localGreeting } from './Dashboard';
@@ -55,6 +56,7 @@ describe('inicio financiero real', () => {
   });
   it('navega desde inicio y abre un gasto tras cargar los catálogos, sin guardarlo automáticamente', async () => {
     render(<CatalogApp onSessionExpired={vi.fn()} />); await screen.findByTestId('dashboard-balance');
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar montos' }));
     expect(screen.getByRole('button', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
     fireEvent.click(screen.getByRole('button', { name: 'Registrar gasto' }));
     expect(await screen.findByRole('form', { name: 'Nuevo movimiento rápido' })).toBeInTheDocument();

@@ -1,0 +1,13 @@
+.ui-v2 .privacy-toggle { display: inline-grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; min-height: 48px; border: 1px solid var(--control-border); border-radius: 12px; background: var(--surface); color: var(--primary-dark); padding: 0; }
+.ui-v2 .privacy-toggle:hover { background: var(--primary-soft); }
+.ui-v2 .privacy-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.ui-v2 .balance-card { position: relative; }
+.ui-v2 .balance-card .balance-privacy { position: absolute; right: 20px; top: 55px; border-color: transparent; }
+.ui-v2 .balance-card .privacy-toggle:focus-visible { outline-color: white; }
+.ui-v2 .balance-card .balance-amount { padding-right: 60px; }
+.ui-v2 .private-amount { display: inline-block; min-inline-size: 7ch; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ui-v2 .amount-masked { letter-spacing: .12em; }
+.ui-v2 .balance-card .amount-masked { letter-spacing: .16em; }
+.ui-v2 .balance-totals strong .private-amount, .ui-v2 .balance-totals strong .private-amount > span { font-size: inherit; }
+.ui-v2 :is(.dashboard-list,.balance-totals) .private-amount { display: inline-block; font-size: inherit; color: inherit; margin: 0; }
+.ui-v2 :is(.dashboard-list,.balance-totals) .private-amount > span { display: inline; font-size: inherit; color: inherit; margin: 0; }

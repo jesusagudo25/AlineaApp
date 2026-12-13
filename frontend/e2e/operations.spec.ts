@@ -20,7 +20,7 @@ test('pagos revisados, historial, saldo a favor y anulación sin duplicar consum
   const challenge = await (await pending).json() as { challengeId: string };
   const inbox = await context.request.get(`/api/development/sms/${challenge.challengeId}`, { headers: { 'X-Local-Sms-Inbox': inboxKey } }); expect(inbox.status()).toBe(200);
   const code = await inbox.json() as { code: string }; await page.locator('#code').fill(code.code); await page.locator('#code').press('Enter');
-  await page.getByRole('button', { name: 'Completar registro', exact: true }).click(); await expect(page.getByTestId('dashboard-balance')).toHaveText('$0.00');
+  await page.getByRole('button', { name: 'Completar registro', exact: true }).click(); await expect(page.getByTestId('dashboard-balance')).toHaveText('••••••'); await page.getByRole('button', { name: 'Mostrar montos' }).click(); await expect(page.getByTestId('dashboard-balance')).toHaveText('$0.00');
   async function write(path: string, body: object) {
     const csrf = await (await context.request.get('/api/auth/csrf')).json() as { token: string };
     const response = await context.request.post(`/api/finance/${path}`, { headers: { 'X-CSRF-TOKEN': csrf.token }, data: body }); expect(response.status()).toBe(201); return await response.json() as { id: string };
@@ -31,7 +31,7 @@ test('pagos revisados, historial, saldo a favor y anulación sin duplicar consum
   const card = await write('cards', { requestId: crypto.randomUUID(), name: 'Crédito diario', kind: 'credit', openingDate: today, creditLimit: '1000.00', initialDebt: '300.00', closingDay: 20, paymentDay: 5 });
   await write('transactions', { requestId: crypto.randomUUID(), kind: 'expense', cardId: card.id, categoryId: category.id, amount: '120.00', date: today, description: 'Compra de ensayo' });
   async function startPayment(amount: string, description: string) {
-    await page.getByRole('button', { name: 'Pagar Crédito diario', exact: true }).click(); await page.getByLabel('Cuenta para operación').selectOption({ label: 'Cuenta principal' });
+    await page.getByRole('button', { name: 'Pagar Crédito diario', exact: true }).click(); await page.getByLabel('Cuenta para operación').selectOption({ label: 'Banco de ensayo · Cuenta principal' });
     await page.getByLabel('Importe de operación (USD)').fill(amount); await page.getByLabel('Descripción de operación').fill(description);
     await page.getByRole('button', { name: 'Revisar pago', exact: true }).click(); await expect(page.getByRole('region', { name: 'Revisión del pago' })).toBeVisible();
   }
@@ -53,7 +53,7 @@ test('pagos revisados, historial, saldo a favor y anulación sin duplicar consum
   await startPayment('300.00', 'Pago con saldo a favor'); await page.getByLabel('Confirmo el pago con saldo a favor').check(); await confirm();
   await expect(page.getByText('Saldo a favor', { exact: true })).toBeVisible(); await expect(page.locator('.card-amount')).toHaveText('$80.00'); await shot('saldo-a-favor');
   await page.getByRole('button', { name: 'Ver movimientos de Crédito diario', exact: true }).click(); await page.getByRole('button', { name: 'Detalle Pago con saldo a favor', exact: true }).click();
-  await expect(page.getByText(/La deuda de la tarjeta aumentará/)).toBeVisible(); await page.getByText('Anular movimiento', { exact: true }).click(); await page.getByLabel('Motivo de anulación').fill('Pago registrado por error'); await shot('anulacion');
+  await page.getByText('Anular movimiento', { exact: true }).click(); await expect(page.getByText(/La deuda de la tarjeta aumentará/)).toBeVisible(); await page.getByLabel('Motivo de anulación').fill('Pago registrado por error'); await shot('anulacion');
   await page.getByRole('button', { name: 'Confirmar anulación', exact: true }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Detalle Pago con saldo a favor', exact: true })).toContainText('Anulado');
   await shot('historial');

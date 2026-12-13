@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { UiIcon } from './UiIcon';
+import { PrivacyToggle } from './Privacy';
 
-export function PageHeading({ title, description, children }: { title: string; description?: string; children?: ReactNode }) {
-  return <header className="product-heading"><div><h1>{title}</h1>{description && <p>{description}</p>}</div>{children && <div className="product-actions">{children}</div>}</header>;
+export function PageHeading({ title, description, children, privacyControl = false }: { title: string; description?: string; children?: ReactNode; privacyControl?: boolean }) {
+  return <header className="product-heading"><div><h1>{title}</h1>{description && <p>{description}</p>}</div>{(children || privacyControl) && <div className="product-actions">{children}{privacyControl && <PrivacyToggle />}</div>}</header>;
 }
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return <div className="empty-state"><span className="empty-symbol"><UiIcon name="wallet" /></span><h2>{title}</h2>{children && <p>{children}</p>}{action}</div>;

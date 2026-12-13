@@ -16,7 +16,7 @@ Plan registrado el 2026-12-12, America/Panama. El propietario reporta uso produc
 
 | Fase | Propósito | Estado / dependencia |
 |---|---|---|
-| 03.1 | Privacidad de montos y cuentas | Planificada; definir alcance de ocultamiento visual y persistencia de preferencias. |
+| 03.1 | Privacidad de montos y cuentas | Implementada y validada localmente: [contrato](contracts/03.1-PRIVACIDAD.md), [resultados](FASE-03.1-RESULTADOS.md). Estado temporal sin persistencia. |
 | 03.2 | Integridad financiera, tarjetas y reversiones | **03.2A terminado**: [diagnóstico](FASE-03.2A-DIAGNOSTICO.md). **03.2B autorizado e implementado localmente**: [contrato](contracts/03.2B-INTEGRIDAD.md), [resultados y validación](FASE-03.2B-RESULTADOS.md). Sin publicación; las demás fases requieren aprobación independiente. |
 | 03.3 | Calendario financiero | Planificada; apoyarse en ocurrencias y fechas de negocio verificadas en 03.2. |
 | 03.4 | Gráficos y estadísticas | Planificada; distinguir consumo, flujo de dinero, deuda y transferencias. |

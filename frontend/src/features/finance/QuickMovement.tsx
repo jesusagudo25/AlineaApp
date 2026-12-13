@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AuthError } from '../auth/api';
-import { accounts, categories, catalogRequest, type Account, type Category } from './api';
+import { accounts, banks, categories, catalogRequest, type Bank, type Account, type Category } from './api';
 import { cards, type Card } from './planning-api';
 import { businessToday, movement, validAmount } from './transactions-api';
 import { categoryIcon, UiIcon } from './UiIcon';
+import { accountReference } from './account-reference';
 
 export function QuickMovement({ onClose, onSaved, onSetup, onSessionExpired, initialKind = 'expense' }: { onClose: () => void; onSaved: (kind: 'expense' | 'income') => void; onSetup: (catalog: 'accounts' | 'categories') => void; onSessionExpired: () => void; initialKind?: 'expense' | 'income' }) {
-  const [rows, setRows] = useState<{ accounts: Account[]; categories: Category[]; cards: Card[] } | null>(null);
+  const [rows, setRows] = useState<{ banks: Bank[]; accounts: Account[]; categories: Category[]; cards: Card[] } | null>(null);
   const [kind, setKind] = useState<'expense' | 'income'>(initialKind), [amount, setAmount] = useState(''), [categoryId, setCategory] = useState('');
   const [payment, setPayment] = useState(''), [date, setDate] = useState(businessToday), [description, setDescription] = useState('');
   const [all, setAll] = useState(false), [saving, setSaving] = useState(false), [error, setError] = useState(''), [revision, setRevision] = useState(0);
@@ -27,9 +28,9 @@ export function QuickMovement({ onClose, onSaved, onSetup, onSessionExpired, ini
   }, []);
   useEffect(() => {
     const controller = new AbortController(); setRows(null); setError('');
-    void Promise.all([catalogRequest('accounts', 'GET', undefined, controller.signal), catalogRequest('categories', 'GET', undefined, controller.signal), catalogRequest('cards', 'GET', undefined, controller.signal)])
-      .then(([a, c, t]) => { if (controller.signal.aborted) return;
-        const next = { accounts: accounts(a).filter(r => r.isActive), categories: categories(c).filter(r => r.isActive), cards: cards(t).filter(r => r.isActive) };
+    void Promise.all([catalogRequest('accounts', 'GET', undefined, controller.signal), catalogRequest('categories', 'GET', undefined, controller.signal), catalogRequest('cards', 'GET', undefined, controller.signal), catalogRequest('banks', 'GET', undefined, controller.signal)])
+      .then(([a, c, t, b]) => { if (controller.signal.aborted) return;
+        const next = { banks: banks(b), accounts: accounts(a).filter(r => r.isActive), categories: categories(c).filter(r => r.isActive), cards: cards(t).filter(r => r.isActive) };
         setRows(next);
         const options = [...next.accounts.map(r => `account:${r.id}`), ...(kind === 'income' ? [] : next.cards.filter(r => r.kind === 'credit' || next.accounts.some(a => a.id === r.accountId)).map(r => `card:${r.id}`))];
         setPayment(current => options.includes(current) ? current : options.length === 1 ? options[0]! : '');
@@ -74,7 +75,7 @@ export function QuickMovement({ onClose, onSaved, onSetup, onSessionExpired, ini
           {options.length > 6 && <button type="button" className="text-button" aria-expanded={all} onClick={() => setAll(v => !v)}>{all ? 'Ver menos' : 'Ver todas las categorías'}</button>}
           {!options.length && <p>No tienes categorías de {kind === 'expense' ? 'gasto' : 'ingreso'}. <button type="button" className="text-button" onClick={() => onSetup('categories')}>Configurar categorías</button></p>}
         </fieldset>
-        <div className="quick-payment"><UiIcon name="wallet" /><div><label htmlFor="quick-payment">{kind === 'expense' ? 'Medio de pago' : 'Cuenta de destino'}</label><select id="quick-payment" value={payment} disabled={saving} onChange={e => { changed(); setPayment(e.target.value); }}><option value="">Selecciona una cuenta{kind === 'expense' ? ' o tarjeta' : ''}</option>{rows.accounts.map(row => <option key={row.id} value={`account:${row.id}`}>{row.name}</option>)}{kind === 'expense' && rows.cards.filter(row => row.kind === 'credit' || rows.accounts.some(a => a.id === row.accountId)).map(row => <option key={row.id} value={`card:${row.id}`}>{row.name} · {row.kind === 'credit' ? 'Crédito' : 'Débito'}</option>)}</select></div></div>
+        <div className="quick-payment"><UiIcon name="wallet" /><div><label htmlFor="quick-payment">{kind === 'expense' ? 'Medio de pago' : 'Cuenta de destino'}</label><select id="quick-payment" value={payment} disabled={saving} onChange={e => { changed(); setPayment(e.target.value); }}><option value="">Selecciona una cuenta{kind === 'expense' ? ' o tarjeta' : ''}</option>{rows.accounts.map(row => <option key={row.id} value={`account:${row.id}`}>{accountReference(row, rows.banks, rows.accounts)}</option>)}{kind === 'expense' && rows.cards.filter(row => row.kind === 'credit' || rows.accounts.some(a => a.id === row.accountId)).map(row => <option key={row.id} value={`card:${row.id}`}>{row.name} · {row.kind === 'credit' ? 'Crédito' : 'Débito'}</option>)}</select></div></div>
         {!rows.accounts.length && (kind === 'income' || !rows.cards.some(r => r.kind === 'credit')) && <p>Primero necesitas un medio de pago. <button type="button" className="text-button" onClick={() => onSetup('accounts')}>Crear una cuenta</button></p>}
         <div className="quick-note"><UiIcon name="note" /><div><label htmlFor="quick-description">Concepto / nota (opcional)</label><input id="quick-description" maxLength={500} value={description} placeholder="Añadir nota" disabled={saving} onChange={e => { changed(); setDescription(e.target.value); }} /><small>{!description && selected ? `Se usará: ${selected.name}` : 'Puedes editar el concepto de la categoría.'}</small></div></div>
         <details className="quick-date"><summary>Fecha · {date === businessToday() ? 'Hoy' : date}</summary><label htmlFor="quick-date">Fecha del movimiento</label><input id="quick-date" type="date" value={date} min={opening} max={businessToday()} disabled={saving} onChange={e => { changed(); setDate(e.target.value); }} /></details>

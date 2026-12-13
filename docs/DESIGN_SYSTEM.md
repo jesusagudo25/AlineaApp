@@ -48,3 +48,7 @@ AUTH V2.2: acceso minimalista con «Bienvenido de nuevo», Passkey principal y �
 - Saludo según hora local del navegador. Navegación inferior única con espacio reservado; escritorio usa lateral y grillas de dos columnas. Mantener Inicio y Nuevo gasto aprobados.
 
 Capturas integrales en docs/evidence/ui-v2-integral/: móvil 390x844, compacto 320x740 y escritorio 1440x900. Datos sintéticos solo en base aislada. Verificar operaciones reales, vacío/error/carga, foco, overflow y contraste. Pruebas específicas más regresión frontend al cierre; sin regresión backend ajena al alcance. La identidad está aprobada; cada pantalla queda disponible para revisión visual del propietario.
+
+## Privacidad 03.1
+
+Aplicar los [estándares visuales permanentes](design/VISUAL-STANDARDS.md). El ojo de Inicio vive dentro de la tarjeta de saldo, con objetivo de 48 px, foco visible y etiqueta de acción. Usar `PrivateAmount` en consultas y el mismo estado temporal en todas las vistas. Ocultar con seis puntos de ancho constante; no incluir el importe original en DOM, title ni ARIA. Mantener visibles los valores necesarios para operar. [Referencia organizada](design/mockups/03.1-privacidad/home-privacy.png), [validación](FASE-03.1-RESULTADOS.md).

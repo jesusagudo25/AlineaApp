@@ -1,0 +1,37 @@
+{
+  "synthetic": true,
+  "hiddenInitially": true,
+  "survivesNavigation": true,
+  "reloadResets": true,
+  "logoutResets": true,
+  "unmaskedOperations": [
+    "expense-input",
+    "payment-review",
+    "void-confirmation",
+    "commitment-confirmation",
+    "authorized-account-editor"
+  ],
+  "originalAccountIdPreserved": true,
+  "originalAccountNamePreserved": true,
+  "accountBalance": "892.50",
+  "combinedBalance": "992.50",
+  "homeCardBefore": {
+    "x": 20,
+    "y": 177.6875,
+    "width": 350,
+    "height": 267.84375
+  },
+  "homeCardAfter": {
+    "x": 20,
+    "y": 177.6875,
+    "width": 350,
+    "height": 267.84375
+  },
+  "eyeControl": {
+    "x": 302,
+    "y": 232.6875,
+    "width": 48,
+    "height": 48
+  },
+  "pageErrors": []
+}
