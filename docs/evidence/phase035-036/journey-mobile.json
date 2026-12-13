@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "unknownWriteCommittedOnce": true,
+  "retrySameRequestKey": true,
+  "draftPreserved": true,
+  "customizationPersisted": true,
+  "legacyCategoryVisible": true,
+  "privacyPreserved": true,
+  "operations": [
+    "expense",
+    "income",
+    "transfer",
+    "card_purchase",
+    "card_payment",
+    "commitment_confirmation",
+    "void"
+  ],
+  "incomeCategoryPreserved": true,
+  "commitmentPreserved": true,
+  "pageErrors": []
+}

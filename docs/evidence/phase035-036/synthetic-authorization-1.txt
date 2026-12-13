@@ -1,0 +1,2 @@
+{"EventId":0,"LogLevel":"Information","Category":"Alinea.Api","Message":"Database migration and non-destructive initialization completed","State":{"{OriginalFormat}":"Database migration and non-destructive initialization completed"}}
+{"EventId":0,"LogLevel":"Information","Category":"Alinea.Api","Message":"Authentication administrative operation completed; subject suppressed","State":{"{OriginalFormat}":"Authentication administrative operation completed; subject suppressed"}}

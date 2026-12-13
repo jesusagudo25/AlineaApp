@@ -1,0 +1,106 @@
+[
+  {
+    "name": "success",
+    "foreground": "#14683d",
+    "background": "#eefaf3",
+    "ratio": 6.37,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "error",
+    "foreground": "#a12222",
+    "background": "#fff1f0",
+    "ratio": 6.9,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "warning",
+    "foreground": "#795000",
+    "background": "#fff8e6",
+    "ratio": 6.7,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "info/processing",
+    "foreground": "#0351ab",
+    "background": "#e8f4fd",
+    "ratio": 6.79,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "blue",
+    "foreground": "#0351ab",
+    "background": "#e8f4fd",
+    "ratio": 6.79,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "violet",
+    "foreground": "#6532a1",
+    "background": "#f1eafa",
+    "ratio": 7.09,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "pink",
+    "foreground": "#9b2863",
+    "background": "#fceaf3",
+    "ratio": 6.33,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "red",
+    "foreground": "#a12222",
+    "background": "#fff1f0",
+    "ratio": 6.9,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "orange",
+    "foreground": "#974400",
+    "background": "#fff0df",
+    "ratio": 5.98,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "amber",
+    "foreground": "#795000",
+    "background": "#fff8df",
+    "ratio": 6.67,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "green",
+    "foreground": "#14683d",
+    "background": "#e8f7ee",
+    "ratio": 6.16,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "teal",
+    "foreground": "#09676c",
+    "background": "#e2f6f5",
+    "ratio": 5.91,
+    "textAA": true,
+    "componentAA": true
+  },
+  {
+    "name": "slate",
+    "foreground": "#485766",
+    "background": "#eef1f4",
+    "ratio": 6.54,
+    "textAA": true,
+    "componentAA": true
+  }
+]

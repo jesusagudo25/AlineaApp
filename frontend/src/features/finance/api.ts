@@ -2,7 +2,7 @@ import { sameOriginRequest } from '../../lib/http';
 import { authApi, AuthError, isRecord } from '../auth/api';
 
 export type Bank = { id: string; name: string; isActive: boolean; version: string };
-export type Category = Bank & { kind: 'income' | 'expense'; isInitial: boolean };
+export type Category = Bank & { kind: 'income' | 'expense'; isInitial: boolean; iconKey?: string | null; colorKey?: string | null };
 export type Account = Bank & { kind: 'bank' | 'cash'; bankId: string | null; currency: 'USD'; openingBalance: string; currentBalance: string; openingDate: string; openingLocked: boolean };
 export type Catalog = 'banks' | 'accounts' | 'categories';
 export async function catalogRequest(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<unknown> {
@@ -24,7 +24,7 @@ function base(value: unknown): value is Bank & Record<string, unknown> {
 }
 export function banks(value: unknown): Bank[] { if (!Array.isArray(value) || !value.every(base)) throw new Error('Respuesta de bancos no válida.'); return value; }
 export function categories(value: unknown): Category[] {
-  if (!Array.isArray(value) || !value.every(v => base(v) && isRecord(v) && (v.kind === 'income' || v.kind === 'expense') && typeof v.isInitial === 'boolean')) throw new Error('Respuesta de categorías no válida.');
+  if (!Array.isArray(value) || !value.every(v => base(v) && isRecord(v) && (v.kind === 'income' || v.kind === 'expense') && typeof v.isInitial === 'boolean' && (v.iconKey == null || typeof v.iconKey === 'string') && (v.colorKey == null || typeof v.colorKey === 'string'))) throw new Error('Respuesta de categorías no válida.');
   return value as Category[];
 }
 export function accounts(value: unknown): Account[] {

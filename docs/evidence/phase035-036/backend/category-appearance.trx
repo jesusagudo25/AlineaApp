@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="c9caf772-e239-49c3-9fe4-af055fbd93de" name="LEGION@DESKTOP-NT0K1BP 2026-12-12 21:05:22" runUser="DESKTOP-NT0K1BP\LEGION" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T21:05:22.3060627-05:00" queuing="2026-12-12T21:05:22.3060629-05:00" start="2026-12-12T21:05:16.1518072-05:00" finish="2026-12-12T21:05:22.8963390-05:00" />
+  <TestSettings name="default" id="6e4a73d0-23bd-4e0c-bda2-7818763279c4">
+    <Deployment runDeploymentRoot="LEGION_DESKTOP-NT0K1BP_2026-12-12_21_05_22" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="33d42064-552a-419f-97a6-a88170063091" testId="8b893243-4651-23a5-9573-309443ed5850" testName="Alinea.Api.Tests.CategoryAppearanceTests.Appearance_is_validated_scoped_and_compatible_with_older_clients_without_changing_relations" computerName="DESKTOP-NT0K1BP" duration="00:00:04.8391034" startTime="2026-12-12T21:05:17.4161325-05:00" endTime="2026-12-12T21:05:22.2676391-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="33d42064-552a-419f-97a6-a88170063091" />
+    <UnitTestResult executionId="73f90f45-4ba6-484d-b878-9613a8bb083b" testId="69fe4320-c2bf-4ba3-0dee-f762d2de6206" testName="Alinea.Api.Tests.CategoryAppearanceTests.Additive_migration_preserves_complete_legacy_rows_and_relationships" computerName="DESKTOP-NT0K1BP" duration="00:00:00.5286726" startTime="2026-12-12T21:05:22.2895234-05:00" endTime="2026-12-12T21:05:22.7993486-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="73f90f45-4ba6-484d-b878-9613a8bb083b" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Alinea.Api.Tests.CategoryAppearanceTests.Appearance_is_validated_scoped_and_compatible_with_older_clients_without_changing_relations" storage="d:\activedirectory\projects\alineaapp\tests\alinea.api.tests\bin\debug\net10.0\alinea.api.tests.dll" id="8b893243-4651-23a5-9573-309443ed5850">
+      <Execution id="33d42064-552a-419f-97a6-a88170063091" />
+      <TestMethod codeBase="D:\ActiveDirectory\Projects\AlineaApp\tests\Alinea.Api.Tests\bin\Debug\net10.0\Alinea.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Alinea.Api.Tests.CategoryAppearanceTests" name="Appearance_is_validated_scoped_and_compatible_with_older_clients_without_changing_relations" />
+    </UnitTest>
+    <UnitTest name="Alinea.Api.Tests.CategoryAppearanceTests.Additive_migration_preserves_complete_legacy_rows_and_relationships" storage="d:\activedirectory\projects\alineaapp\tests\alinea.api.tests\bin\debug\net10.0\alinea.api.tests.dll" id="69fe4320-c2bf-4ba3-0dee-f762d2de6206">
+      <Execution id="73f90f45-4ba6-484d-b878-9613a8bb083b" />
+      <TestMethod codeBase="D:\ActiveDirectory\Projects\AlineaApp\tests\Alinea.Api.Tests\bin\Debug\net10.0\Alinea.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Alinea.Api.Tests.CategoryAppearanceTests" name="Additive_migration_preserves_complete_legacy_rows_and_relationships" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="8b893243-4651-23a5-9573-309443ed5850" executionId="33d42064-552a-419f-97a6-a88170063091" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="69fe4320-c2bf-4ba3-0dee-f762d2de6206" executionId="73f90f45-4ba6-484d-b878-9613a8bb083b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="2" executed="2" passed="2" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.15)&#xD;
+[xUnit.net 00:00:00.28]   Discovering: Alinea.Api.Tests&#xD;
+[xUnit.net 00:00:00.37]   Discovered:  Alinea.Api.Tests&#xD;
+[xUnit.net 00:00:00.43]   Starting:    Alinea.Api.Tests&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Alinea.Api","Message":"Database migration and non-destructive initialization completed","State":{"{OriginalFormat}":"Database migration and non-destructive initialization completed"}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Application started. Press Ctrl\u002BC to shut down.","State":{"{OriginalFormat}":"Application started. Press Ctrl\u002BC to shut down."}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Hosting environment: Testing","State":{"EnvName":"Testing","{OriginalFormat}":"Hosting environment: {EnvName}"}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Content root path: D:\\ActiveDirectory\\Projects\\AlineaApp\\backend\\Alinea.Api","State":{"ContentRoot":"D:\\ActiveDirectory\\Projects\\AlineaApp\\backend\\Alinea.Api","{OriginalFormat}":"Content root path: {ContentRoot}"}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Application is shutting down...","State":{"{OriginalFormat}":"Application is shutting down..."}}&#xD;
+[xUnit.net 00:00:05.86]   Finished:    Alinea.Api.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

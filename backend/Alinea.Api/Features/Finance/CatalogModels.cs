@@ -33,10 +33,12 @@ public sealed class Category : OwnedCatalog
 {
     public required string Kind { get; set; }
     public string? InitialKey { get; set; }
+    public string? IconKey { get; set; }
+    public string? ColorKey { get; set; }
     public bool UsedByTransactions { get; set; }
 }
 public sealed record BankInput(string? Name, bool IsActive = true, Guid? Version = null);
-public sealed record CategoryInput(string? Name, string? Kind, bool IsActive = true, Guid? Version = null);
+public sealed record CategoryInput(string? Name, string? Kind, bool IsActive = true, Guid? Version = null, string? IconKey = null, string? ColorKey = null);
 public sealed record AccountInput(string? Name, string? Kind, Guid? BankId,
     [property: JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)] decimal OpeningBalance,
     DateOnly OpeningDate, string Currency = "USD", bool IsActive = true, Guid? Version = null, bool ConfirmOpeningChange = false);
@@ -78,6 +80,8 @@ public static class CatalogRules
         var category = model.Entity<Category>();
         category.Property(x => x.Kind).HasMaxLength(10);
         category.Property(x => x.InitialKey).HasMaxLength(30);
+        category.Property(x => x.IconKey).HasMaxLength(30);
+        category.Property(x => x.ColorKey).HasMaxLength(30);
         category.HasIndex(x => new { x.UserId, x.Kind, x.NormalizedName }).IsUnique();
         category.HasIndex(x => new { x.UserId, x.InitialKey }).IsUnique();
         category.ToTable("CATEGORIES", table => table.HasCheckConstraint("CK_CATEGORIES_Kind", "\"Kind\" IN ('income','expense')"));

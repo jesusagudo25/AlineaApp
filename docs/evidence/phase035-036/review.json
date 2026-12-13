@@ -1,0 +1,41 @@
+{
+  "syntheticOnly": true,
+  "indexUnchanged": true,
+  "protectedFilesChecked": 680,
+  "protectedFilesChanged": [],
+  "authorizedBaselineChanges": [
+    "AGENTS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/DESIGN_SYSTEM.md",
+    "docs/ROADMAP.md",
+    "docs/design/VISUAL-STANDARDS.md",
+    "docs/design/mockups/README.md",
+    "frontend/src/features/finance/CatalogApp.test.tsx",
+    "frontend/src/features/finance/CatalogApp.tsx",
+    "frontend/src/features/finance/Dashboard.tsx",
+    "frontend/src/features/finance/Operations.test.tsx",
+    "frontend/src/features/finance/PlanningApp.test.tsx",
+    "frontend/src/features/finance/PlanningApp.tsx",
+    "frontend/src/features/finance/QuickMovement.tsx",
+    "frontend/src/features/finance/TransactionsApp.test.tsx",
+    "frontend/src/features/finance/TransactionsApp.tsx",
+    "frontend/src/features/finance/UiIcon.tsx",
+    "frontend/src/features/finance/api.ts"
+  ],
+  "catalogModelAndEndpointChanges": "Authorized additive fields; original index preserved; these two files were edited before the file-hash snapshot.",
+  "referenceCopiesIdentical": true,
+  "frontendBackendCatalogsAgree": true,
+  "controlledColorsDeclared": true,
+  "noExistingMigrationEdited": true,
+  "noFinancialEndpointEdited": true,
+  "finalChecks": {
+    "frontendTests": 88,
+    "backendCategoryTests": 2,
+    "integratedJourneys": 2,
+    "typecheckPassed": true,
+    "frontendBuildPassed": true,
+    "postgresStopped": true,
+    "visualEvidenceInspected": true,
+    "physicalIosKeyboardOrScreenReaderTested": false
+  }
+}

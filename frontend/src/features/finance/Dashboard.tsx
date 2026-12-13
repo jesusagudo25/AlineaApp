@@ -1,14 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AuthError } from '../auth/api';
-import { accounts, banks, catalogRequest, type Bank, type Account } from './api';
+import { accounts, banks, categories, catalogRequest, type Bank, type Account, type Category } from './api';
 import { cards, forecast, debtPresentation, type Card, type Forecast } from './planning-api';
 import { businessToday, history, movementSign, type History } from './transactions-api';
-import { categoryIcon, UiIcon } from './UiIcon';
+import { UiIcon } from './UiIcon';
 import { PrivateAmount, PrivacyToggle } from './Privacy';
 import { accountReference } from './account-reference';
 import { FlowBreakdown } from './FlowBreakdown';
 
-type Snapshot = { banks: Bank[]; accounts: Account[]; cards: Card[]; period: History; recent: History; forecast: Forecast; upcoming: Forecast };
+import { CategorySymbol } from './CategoryVisual';
+
+type Snapshot = { categories: Category[]; banks: Bank[]; accounts: Account[]; cards: Card[]; period: History; recent: History; forecast: Forecast; upcoming: Forecast };
 export type Destination = 'home' | 'movements' | 'catalogs' | 'cards' | 'commitments' | 'summary' | 'settings';
 const kinds = { expense: 'Gasto', income: 'Ingreso', transfer: 'Transferencia', card_payment: 'Pago de tarjeta' };
 export function localGreeting(hour = new Date().getHours()) { return hour < 12 ? 'Hola, buenos días' : hour < 19 ? 'Hola, buenas tardes' : 'Hola, buenas noches'; }
@@ -28,9 +30,9 @@ export function Dashboard({ onSessionExpired, navigate, summary = false }: { onS
       catalogRequest('accounts', 'GET', undefined, controller.signal), catalogRequest('cards', 'GET', undefined, controller.signal),
       catalogRequest(`transactions?${query}&pageSize=5`, 'GET', undefined, controller.signal), catalogRequest('transactions?pageSize=5', 'GET', undefined, controller.signal),
       catalogRequest(`commitments/pending?${query}`, 'GET', undefined, controller.signal),
-      catalogRequest(`commitments/pending?from=${today}&to=${nextMonth(today)}`, 'GET', undefined, controller.signal), catalogRequest('banks', 'GET', undefined, controller.signal)
-    ]).then(([a, c, p, r, f, u, b]) => {
-      if (!controller.signal.aborted) setData({ banks: banks(b), accounts: accounts(a), cards: cards(c), period: history(p), recent: history(r), forecast: forecast(f), upcoming: forecast(u) });
+      catalogRequest(`commitments/pending?from=${today}&to=${nextMonth(today)}`, 'GET', undefined, controller.signal), catalogRequest('banks', 'GET', undefined, controller.signal), catalogRequest('categories', 'GET', undefined, controller.signal)
+    ]).then(([a, c, p, r, f, u, b, cat]) => {
+      if (!controller.signal.aborted) setData({ categories: categories(cat), banks: banks(b), accounts: accounts(a), cards: cards(c), period: history(p), recent: history(r), forecast: forecast(f), upcoming: forecast(u) });
     }).catch((cause: unknown) => {
       if (controller.signal.aborted) return;
       if (cause instanceof AuthError && cause.status === 401) { onSessionExpired(); return; }
@@ -61,7 +63,7 @@ export function Dashboard({ onSessionExpired, navigate, summary = false }: { onS
       {!activeAccounts.length && <div className="home-empty"><h2>Tu primera cuenta, tu punto de partida</h2><p>Aún no tienes cuentas activas. Añade una para registrar tu primer gasto.</p><button className="text-button" onClick={() => navigate('catalogs')}>Crear una cuenta</button></div>}
       <div className="home-content">
         <section className="recent-movements"><header><h2>Movimientos</h2><button className="text-button" onClick={() => navigate('movements')}>Ver todos</button></header>
-          {!data.recent.items.length ? <p className="finance-empty">Todavía no hay movimientos. Tu próximo gasto aparecerá aquí.</p> : <ul>{data.recent.items.map(row => <li key={row.id}><span className={`movement-icon ${categoryIcon(row.description)}`}><UiIcon name={categoryIcon(row.description)} /></span><div><strong>{row.description || kinds[row.kind]}</strong><span>{row.date === businessToday() ? 'Hoy' : row.date}{row.kind === 'card_payment' ? ' · Pago de tarjeta' : ''}{row.isVoided ? ' · Anulado' : ''}</span></div><strong className={row.isVoided ? 'voided-amount' : ''}><PrivateAmount value={row.amount} prefix={movementSign(row)} /></strong></li>)}</ul>}
+          {!data.recent.items.length ? <p className="finance-empty">Todavía no hay movimientos. Tu próximo gasto aparecerá aquí.</p> : <ul>{data.recent.items.map(row => <li key={row.id}>{row.kind === 'transfer' || row.kind === 'card_payment' ? <span className="movement-icon"><UiIcon name={row.kind === 'transfer' ? 'activity' : 'card'} /></span> : <CategorySymbol category={data.categories.find(c => c.id === row.categoryId)} fallback={row.description} />}<div><strong>{row.description || kinds[row.kind]}</strong><span>{row.date === businessToday() ? 'Hoy' : row.date}{row.kind === 'card_payment' ? ' · Pago de tarjeta' : ''}{row.isVoided ? ' · Anulado' : ''}</span></div><strong className={row.isVoided ? 'voided-amount' : ''}><PrivateAmount value={row.amount} prefix={movementSign(row)} /></strong></li>)}</ul>}
         </section>
         {summary && <div className="dashboard-columns">
         {data.period.metrics && <section className="dashboard-section" aria-label="Flujo de dinero del período"><h2>Salidas de dinero</h2><p className="detail-amount" data-testid="dashboard-outflow"><PrivateAmount value={data.period.metrics.outflow} /></p><FlowBreakdown metrics={data.period.metrics} /></section>}

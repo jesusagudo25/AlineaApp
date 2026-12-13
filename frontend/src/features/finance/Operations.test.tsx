@@ -61,7 +61,7 @@ it('revisa antes de pagar, exige aceptar avisos, bloquea envíos y conserva clav
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar pago' })); expect(screen.getByRole('button', { name: 'Guardando…' })).toBeDisabled();
   reject(new TypeError('timeout')); await screen.findByText(/Tus datos se conservan/);
   const first = api.mock.calls.find(c => c[1] === 'POST')![2] as { requestId: string };
-  api.mockResolvedValueOnce({}); fireEvent.click(screen.getByRole('button', { name: 'Confirmar pago' })); await screen.findByText('Movimiento guardado.');
+  api.mockResolvedValueOnce({}); fireEvent.click(screen.getByRole('button', { name: 'Confirmar pago' })); await screen.findByText('Pago de tarjeta registrado.');
   const writes = api.mock.calls.filter(c => c[1] === 'POST'); expect(writes).toHaveLength(2); expect((writes[1]![2] as { requestId: string }).requestId).toBe(first.requestId);
 });
 

@@ -44,7 +44,7 @@ describe('catálogos financieros', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Ya existe');
     expect(screen.getByLabelText('Nombre', { exact: true })).toHaveValue('Banco ensayo');
-    expect(screen.queryByText('Cambios guardados.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Cuenta creada.')).not.toBeInTheDocument();
   });
   it('guarda cuenta con montos como cadenas y protege doble envío', async () => {
     render(<CatalogContent onSessionExpired={vi.fn()} />); await screen.findByText(/No hay cuentas/);
@@ -57,7 +57,7 @@ describe('catálogos financieros', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(screen.getByRole('button', { name: 'Guardando…' })).toBeDisabled();
     expect(api).toHaveBeenCalledWith('accounts', 'POST', expect.objectContaining({ openingBalance: '9999999999999999.99', bankId: null, currency: 'USD' }), expect.any(AbortSignal));
-    finish!({}); await screen.findByText('Cambios guardados.');
+    finish!({}); await screen.findByText('Cuenta creada.');
   });
   it('ante 401 pide renovar sesión y no muestra datos privados', async () => {
     api.mockRejectedValue(new AuthError(401, 'Sesión vencida')); const expired = vi.fn();

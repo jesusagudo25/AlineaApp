@@ -1,0 +1,23 @@
+.ui-v2 .category-color-blue { --category-fg:#0351ab; --category-bg:#e8f4fd; }
+.ui-v2 .category-color-violet { --category-fg:#6532a1; --category-bg:#f1eafa; }
+.ui-v2 .category-color-pink { --category-fg:#9b2863; --category-bg:#fceaf3; }
+.ui-v2 .category-color-red { --category-fg:#a12222; --category-bg:#fff1f0; }
+.ui-v2 .category-color-orange { --category-fg:#974400; --category-bg:#fff0df; }
+.ui-v2 .category-color-amber { --category-fg:#795000; --category-bg:#fff8df; }
+.ui-v2 .category-color-green { --category-fg:#14683d; --category-bg:#e8f7ee; }
+.ui-v2 .category-color-teal { --category-fg:#09676c; --category-bg:#e2f6f5; }
+.ui-v2 .category-color-slate { --category-fg:#485766; --category-bg:#eef1f4; }
+.ui-v2 .category-symbol { display:inline-grid; place-items:center; flex:0 0 42px; width:42px; height:42px; border-radius:12px; color:var(--category-fg); background:var(--category-bg); }
+.ui-v2 .category-symbol svg { width:25px; height:25px; }
+.ui-v2 .category-customization { display:grid; gap:20px; min-width:0; }
+.ui-v2 .category-customization fieldset { border:0; padding:0; margin:0; min-width:0; }
+.ui-v2 .category-customization legend { font-weight:650; margin-bottom:10px; }
+.ui-v2 .icon-picker,.ui-v2 .color-picker { display:grid; grid-template-columns:repeat(auto-fit,minmax(48px,1fr)); gap:8px; }
+.ui-v2 .icon-picker button,.ui-v2 .color-picker button { display:grid; place-items:center; min-width:48px; min-height:48px; border-radius:12px; border:1px solid #919eab; background:#fff; color:#637381; padding:8px; }
+.ui-v2 .icon-picker svg { width:25px; height:25px; }
+.ui-v2 .icon-picker [aria-pressed=true] { background:#e8f4fd; border:2px solid #0351ab; color:#0351ab; }
+.ui-v2 .color-picker button { color:var(--category-fg); background:var(--category-bg); border:2px solid var(--category-fg); border-radius:50%; max-width:52px; }
+.ui-v2 .color-picker [aria-pressed=true] { outline:3px solid #0351ab; outline-offset:2px; }
+.ui-v2 .category-preview,.ui-v2 .category-selection { display:flex; gap:12px; align-items:center; overflow-wrap:anywhere; min-width:0; }
+.ui-v2 .category-preview { padding:12px; border:1px solid #e4e9ef; border-radius:16px; background:#fff; }
+.ui-v2 .category-grid .category-symbol { margin-bottom:4px; }

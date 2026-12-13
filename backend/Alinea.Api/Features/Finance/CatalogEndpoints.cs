@@ -13,7 +13,7 @@ public static class CatalogEndpoints
     private static IResult Invalid(string title = "Revisa los datos del formulario.") => Results.Problem(statusCode: 400, title: title);
     private static IResult Conflict(string title) => Results.Problem(statusCode: 409, title: title);
     private static object BankView(Bank row) => new { row.Id, row.Name, row.IsActive, row.Version };
-    private static object CategoryView(Category row) => new { row.Id, row.Name, row.Kind, row.IsActive, row.Version, isInitial = row.InitialKey is not null };
+    private static object CategoryView(Category row) => new { row.Id, row.Name, row.Kind, row.IsActive, row.Version, isInitial = row.InitialKey is not null, row.IconKey, row.ColorKey };
     private static object AccountView(FinancialAccount row, decimal balance) => new { row.Id, row.Name, row.Kind, row.BankId, row.Currency,
         openingBalance = CatalogRules.Money(row.OpeningBalance), currentBalance = CatalogRules.Money(balance), row.OpeningDate,
         openingLocked = row.OpeningLockedAt is not null, row.IsActive, row.Version };
@@ -139,10 +139,14 @@ public static class CatalogEndpoints
         if (row is not null && input.Version != row.Version) return Conflict("La categoría cambió. Actualiza la lista.");
         var name = CatalogRules.Name(input.Name);
         if (name is null || input.Kind is not ("income" or "expense")) return Invalid();
+        if (!CategoryAppearance.Valid(input.IconKey, input.ColorKey)) return Invalid("Selecciona un icono y un color del catálogo permitido.");
         if (row is not null && row.Kind != input.Kind && row.UsedByTransactions)
             return Conflict("Una categoría utilizada no puede cambiar de tipo.");
         if (row is null) { row = new Category { UserId = owner, Name = name, NormalizedName = CatalogRules.Normalize(name), Kind = input.Kind!, CreatedAt = clock.GetUtcNow() }; db.Categories.Add(row); }
-        row.Name = name; row.NormalizedName = CatalogRules.Normalize(name); row.Kind = input.Kind!; row.IsActive = input.IsActive; row.Version = Guid.NewGuid(); row.UpdatedAt = clock.GetUtcNow();
+        row.Name = name; row.NormalizedName = CatalogRules.Normalize(name); row.Kind = input.Kind!; row.IsActive = input.IsActive;
+        // Omitted/null keys from older clients preserve existing personalization.
+        row.IconKey = input.IconKey ?? row.IconKey; row.ColorKey = input.ColorKey ?? row.ColorKey;
+        row.Version = Guid.NewGuid(); row.UpdatedAt = clock.GetUtcNow();
         await db.SaveChangesAsync(ct); return id is null ? Results.Created($"/api/finance/categories/{row.Id}", CategoryView(row)) : Results.Ok(CategoryView(row));
     }
 }

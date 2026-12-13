@@ -20,8 +20,8 @@ Plan registrado el 2026-12-12, America/Panama. El propietario reporta uso produc
 | 03.2 | Integridad financiera, tarjetas y reversiones | **03.2A terminado**: [diagnóstico](FASE-03.2A-DIAGNOSTICO.md). **03.2B autorizado e implementado localmente**: [contrato](contracts/03.2B-INTEGRIDAD.md), [resultados y validación](FASE-03.2B-RESULTADOS.md). Sin publicación; las demás fases requieren aprobación independiente. |
 | 03.3 | Calendario financiero | Planificada; apoyarse en ocurrencias y fechas de negocio verificadas en 03.2. |
 | 03.4 | Gráficos y estadísticas | Planificada; distinguir consumo, flujo de dinero, deuda y transferencias. |
-| 03.5 | Alertas y experiencia UX/UI | Planificada; definir canales y consentimiento sin activar envíos. Conservar UI V2. |
-| 03.6 | Iconos y colores de categorías | Planificada; preferencias accesibles, sin alterar identidad ni clasificación financiera. |
+| 03.5 | Alertas y experiencia UX/UI | Implementada localmente junto con 03.6: [contrato](contracts/03.5-03.6-EXPERIENCIA.md), [resultados](FASE-03.5-03.6-RESULTADOS.md). Feedback visual sin canales externos ni alertas programadas. |
+| 03.6 | Iconos y colores de categorías | Implementada localmente junto con 03.5: iconos y colores de catálogo por categoría, con migración aditiva validada únicamente en PostgreSQL sintético. [Resultados](FASE-03.5-03.6-RESULTADOS.md). |
 | 03.7 | Motor de inteligencia financiera basado en reglas | Planificada; cálculos deterministas verificables, recomendaciones separadas del libro. |
 | 03.8 | IA generativa opcional | Planificada; depende de reglas fiables, privacidad, consentimiento y contrato de proveedor/costos. Sin autoridad para modificar saldos. |
 

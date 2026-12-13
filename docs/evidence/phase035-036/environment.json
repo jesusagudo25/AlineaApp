@@ -1,0 +1,17 @@
+{
+  "syntheticOnly": true,
+  "dockerStarted": false,
+  "runDirectory": ".local\\phase035-036\\runs\\78c7f39d-b177-4276-bf66-3d368b2678c6",
+  "port": 55435,
+  "apiPort": 5088,
+  "webPort": 5180,
+  "checks": {
+    "api-build": 0,
+    "typecheck": 0,
+    "frontend-build": 0,
+    "synthetic-authorization-1": 0,
+    "synthetic-authorization-2": 0,
+    "integrated-tests": 0
+  },
+  "postgresStopped": true
+}

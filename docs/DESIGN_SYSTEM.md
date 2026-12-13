@@ -52,3 +52,7 @@ Capturas integrales en docs/evidence/ui-v2-integral/: móvil 390x844, compacto 3
 ## Privacidad 03.1
 
 Aplicar los [estándares visuales permanentes](design/VISUAL-STANDARDS.md). El ojo de Inicio vive dentro de la tarjeta de saldo, con objetivo de 48 px, foco visible y etiqueta de acción. Usar `PrivateAmount` en consultas y el mismo estado temporal en todas las vistas. Ocultar con seis puntos de ancho constante; no incluir el importe original en DOM, title ni ARIA. Mantener visibles los valores necesarios para operar. [Referencia organizada](design/mockups/03.1-privacidad/home-privacy.png), [validación](FASE-03.1-RESULTADOS.md).
+
+## Feedback y categorías 03.5/03.6
+
+`Feedback`, `Processing`, `SuccessNotice` y `FieldError` comparten estados semánticos y accesibles, con superficies suaves y texto contrastado. No superponen contenido ni desplazan el foco para éxitos. `CategorySymbol`, `CategorySelection` y `CategoryAppearancePicker` resuelven identificadores permitidos a SVG locales y pares de color controlados; selección por botón con estado pulsado y vista previa inmediata. Mantener selectores nativos con muestra contextual. [Referencias](design/mockups/README.md), [medidas de contraste](evidence/phase035-036/contrast.json), [resultados](FASE-03.5-03.6-RESULTADOS.md).

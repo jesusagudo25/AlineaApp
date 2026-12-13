@@ -1,0 +1,338 @@
+[
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_FAILED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/cards",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/transactions",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/commitments/pending",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/banks",
+    "failure": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/finance/categories",
+    "failure": "net::ERR_ABORTED"
+  }
+]

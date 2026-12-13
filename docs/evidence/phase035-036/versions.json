@@ -1,0 +1,9 @@
+{
+  "node": "v22.23.1",
+  "dotnetSdk": "10.0.404",
+  "postgres": "postgres (PostgreSQL) 18.7",
+  "frontend": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

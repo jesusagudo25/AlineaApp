@@ -33,7 +33,7 @@ describe('transacciones', () => {
     fireEvent.change(screen.getByLabelText('Categoría del movimiento'), { target: { value: 'category' } });
     fireEvent.change(screen.getByLabelText('Importe (USD)'), { target: { value: '12.34' } });
     api.mockRejectedValueOnce(new TypeError('timeout'));
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar movimiento' })); await screen.findByText(/No se pudo completar la operación/);
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar movimiento' })); await screen.findByText(/No pudimos confirmar el resultado/);
     const first = api.mock.calls.find(c => c[1] === 'POST')![2] as { requestId: string };
     api.mockRejectedValueOnce(new AuthError(409, 'Conflicto controlado'));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar movimiento' })); await screen.findByText('Conflicto controlado');
@@ -43,7 +43,7 @@ describe('transacciones', () => {
     let finish: ((v: unknown) => void) | undefined; api.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar movimiento' })); expect(screen.getByRole('button', { name: 'Guardando…' })).toBeDisabled();
     const last = api.mock.calls.filter(c => c[1] === 'POST').at(-1)![2] as { requestId: string; amount: string };
-    expect(last.requestId).not.toBe(first.requestId); expect(last.amount).toBe('12.35'); finish!({}); await screen.findByText('Movimiento guardado.');
+    expect(last.requestId).not.toBe(first.requestId); expect(last.amount).toBe('12.35'); finish!({}); await screen.findByText('Gasto registrado correctamente.');
   });
   it('no finge vacío ante JSON inválido y solicita renovar una sesión vencida', async () => {
     api.mockResolvedValue({}); const expired = vi.fn(); render(<TransactionsApp onSessionExpired={expired} />);
@@ -57,12 +57,12 @@ describe('transacciones', () => {
     render(<TransactionsApp onSessionExpired={vi.fn()} />); await screen.findByRole('button', { name: 'Detalle Ensayo' });
     fireEvent.click(screen.getByRole('button', { name: 'Detalle Ensayo' })); fireEvent.click(await screen.findByText('Anular movimiento')); await screen.findByLabelText('Motivo de anulación');
     fireEvent.change(screen.getByLabelText('Motivo de anulación'), { target: { value: 'Primera corrección' } }); fireEvent.click(screen.getByRole('button', { name: 'Confirmar anulación' }));
-    await screen.findByText('Movimiento anulado. Conservamos su historial.');
+    await screen.findByText('Movimiento anulado correctamente. Conservamos su historial.');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Detalle Ensayo' })).toBeEnabled()); fireEvent.click(screen.getByRole('button', { name: 'Detalle Ensayo' }));
     fireEvent.click(await screen.findByText('Anular movimiento'));
-    await screen.findByLabelText('Motivo de anulación'); expect(screen.queryByText('Movimiento anulado. Conservamos su historial.')).not.toBeInTheDocument();
+    await screen.findByLabelText('Motivo de anulación'); expect(screen.queryByText('Movimiento anulado correctamente. Conservamos su historial.')).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Motivo de anulación'), { target: { value: 'Segunda corrección' } });
     let finish: ((v: unknown) => void) | undefined; api.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; })); fireEvent.click(screen.getByRole('button', { name: 'Confirmar anulación' }));
-    expect(screen.queryByText('Movimiento anulado. Conservamos su historial.')).not.toBeInTheDocument(); finish!({}); await screen.findByText('Movimiento anulado. Conservamos su historial.');
+    expect(screen.queryByText('Movimiento anulado correctamente. Conservamos su historial.')).not.toBeInTheDocument(); finish!({}); await screen.findByText('Movimiento anulado correctamente. Conservamos su historial.');
   });
 });

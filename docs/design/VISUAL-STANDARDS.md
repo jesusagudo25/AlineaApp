@@ -16,3 +16,9 @@ UI V2 es la identidad aprobada. [Contrato global](ALINEA-UI-V2.md), [sistema vis
 [Referencia aprobada](mockups/03.1-privacidad/home-privacy.png): lámina compuesta con Home oculto/visible y explicaciones externas. El ojo va dentro de la tarjeta de saldo, alineado con su cifra principal; tachado al ocultar y abierto al mostrar. Fondo blanco, azul UI V2, bordes redondeados; conservar distribución del Home actual. Los puntos sustituyen importes en consulta sin texto monetario escondido en el DOM accesible.
 
 Conservar etiquetas y funciones de 03.2B (consumo, salidas, pagos, auditoría), aunque la lámina use etiquetas abreviadas. Mantener disponible estimado y su explicación real. Los importes necesarios para introducir/revisar/confirmar una operación se muestran. No es cifrado ni un cambio de autorización.
+
+## 03.5/03.6 — Feedback y categorías
+
+Usar las [referencias organizadas](mockups/README.md) para tarjetas de feedback con icono y texto: verde éxito, rojo error, ámbar advertencia y azul información/procesamiento. Mantenerlos en el flujo, sin cubrir campos, navegación ni safe areas. Los éxitos se anuncian sin exigir interacción y se retiran tras ocho segundos; errores y decisiones permanecen disponibles. No introducir campana, alertas programadas, presupuestos ni reglas financieras a partir de ejemplos de las láminas.
+
+Iconos locales duotono en cuadrícula, selección con borde y estado accesible, colores de catálogo con pares de primer plano/fondo contrastados y vista previa inmediata. Conservar selectores nativos e identidades financieras. Los iconos de transferencias y pagos siguen indicando su naturaleza. Respetar privacidad: feedback sin cifras ni referencias sensibles; importes necesarios únicamente dentro de captura y confirmación.
